@@ -1,0 +1,125 @@
+import axios from "axios";
+
+const TOKEN_KEY = "naisad_admin_token";
+
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+let loadingHandlers = {
+  start: () => {},
+  stop: () => {},
+};
+
+let authHandlers = {
+  onSessionExpired: () => {},
+  onUnauthorizedClear: () => {},
+};
+
+let toastHandlers = {
+  onError: () => {},
+};
+
+export function setLoadingHandlers(handlers) {
+  loadingHandlers = {
+    start: handlers.start || (() => {}),
+    stop: handlers.stop || (() => {}),
+  };
+}
+
+export function setAuthHandlers(handlers) {
+  authHandlers = {
+    onSessionExpired: handlers.onSessionExpired || (() => {}),
+    onUnauthorizedClear: handlers.onUnauthorizedClear || (() => {}),
+  };
+}
+
+export function setToastHandlers(handlers) {
+  toastHandlers = {
+    onError: handlers.onError || (() => {}),
+  };
+}
+
+export function getStoredToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setStoredToken(token) {
+  if (token) {
+    localStorage.setItem(TOKEN_KEY, token);
+  } else {
+    localStorage.removeItem(TOKEN_KEY);
+  }
+}
+
+export function clearStoredToken() {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+function isLoginApiRequest(config) {
+  const url = String(config?.url || "");
+  return url.includes("/auth/login");
+}
+
+function isAdminProtectedPath() {
+  const path = window.location.pathname;
+  return path.startsWith("/admin") && path !== "/admin/login";
+}
+
+api.interceptors.request.use(
+  (config) => {
+    const token = getStoredToken();
+
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    if (!config.skipLoading) {
+      loadingHandlers.start();
+    }
+
+    return config;
+  },
+  (error) => {
+    loadingHandlers.stop();
+    return Promise.reject(error);
+  }
+);
+
+api.interceptors.response.use(
+  (response) => {
+    if (!response.config?.skipLoading) {
+      loadingHandlers.stop();
+    }
+    return response;
+  },
+  (error) => {
+    if (!error.config?.skipLoading) {
+      loadingHandlers.stop();
+    }
+
+    const status = error.response?.status;
+    const skipErrorToast = Boolean(error.config?.skipErrorToast);
+
+    if (status === 401 && !isLoginApiRequest(error.config)) {
+      if (isAdminProtectedPath()) {
+        authHandlers.onSessionExpired();
+      } else {
+        authHandlers.onUnauthorizedClear();
+      }
+    } else if (status && status !== 401 && !skipErrorToast && !isLoginApiRequest(error.config)) {
+      toastHandlers.onError(getErrorMessage(error));
+    }
+
+    return Promise.reject(error);
+  }
+);
+
+export function getErrorMessage(error, fallback = "Ocurrió un error inesperado") {
+  return error?.response?.data?.message || error?.message || fallback;
+}
+
+export default api;
