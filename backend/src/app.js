@@ -6,6 +6,7 @@ const rateLimit = require("express-rate-limit");
 const routes = require("./routes");
 const notFound = require("./middlewares/notFound");
 const errorHandler = require("./middlewares/errorHandler");
+const sanitizeMongo = require("./middlewares/sanitizeMongo");
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.use(
 );
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
+app.use(sanitizeMongo);
 app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
 
 const globalLimiter = rateLimit({

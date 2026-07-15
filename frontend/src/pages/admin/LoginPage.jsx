@@ -33,6 +33,7 @@ function LoginPage() {
     } catch (error) {
       showError(getErrorMessage(error, "Credenciales incorrectas"));
     } finally {
+      setPassword("");
       setSubmitting(false);
     }
   }
