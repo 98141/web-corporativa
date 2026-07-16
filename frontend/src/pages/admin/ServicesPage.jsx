@@ -12,6 +12,7 @@ import {
   updateServicePublishRequest,
   updateServiceRequest,
 } from "../../services/services.service";
+import { getErrorFields } from "../../utils/formErrors";
 import { resolveMediaUrl, toThumbPath } from "../../utils/mediaUrl";
 import "./catalogAdmin.css";
 
@@ -174,8 +175,11 @@ function ServicesPage() {
       setServices((current) => upsertById(current, response.data));
       showSuccess("Guardado correctamente");
       closeForm();
-    } catch {
-      // Toast del interceptor
+    } catch (error) {
+      const fields = getErrorFields(error);
+      if (fields) {
+        setErrors((current) => ({ ...current, ...fields }));
+      }
     } finally {
       setSaving(false);
     }

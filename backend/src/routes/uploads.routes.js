@@ -3,31 +3,23 @@ const { auth, authorize } = require("../middlewares/auth");
 const { imageUpload } = require("../middlewares/imageUpload");
 const { uploadImage } = require("../controllers/uploads.controller");
 const { fail } = require("../utils/apiResponse");
+const { mapMulterError } = require("../utils/errorMessages");
 
 const router = express.Router();
+
+const uploadContext = {
+  kind: "image",
+  maxFileSizeMb: 3,
+  maxFiles: 1,
+};
 
 function handleMulterError(error, _req, res, next) {
   if (!error) {
     return next();
   }
 
-  if (error instanceof require("multer").MulterError) {
-    if (error.code === "LIMIT_FILE_SIZE") {
-      return fail(res, "La imagen no puede superar 3 MB", 400);
-    }
-
-    if (error.code === "LIMIT_FILE_COUNT" || error.code === "LIMIT_UNEXPECTED_FILE") {
-      return fail(res, "Solo se permite una imagen por petición", 400);
-    }
-
-    return fail(res, "Error al subir el archivo", 400);
-  }
-
-  if (error.statusCode === 400) {
-    return fail(res, error.message, 400);
-  }
-
-  return next(error);
+  const mapped = mapMulterError(error, uploadContext);
+  return fail(res, mapped.message, mapped.statusCode);
 }
 
 router.post(

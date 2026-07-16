@@ -100,10 +100,32 @@ Archivos — ✅ (Sprint 3)
 
 Estático público: `GET /uploads/images/*` (catálogo). Los adjuntos de cotizaciones siguen protegidos.
 
-Contenido del sitio — 🔜 (Sprint 4)
+Contenido del sitio — ✅ (Sprint 4)
 
-MétodoRutaAccesoDescripciónGET/content🌐Todo el contenido por claves (o ?prefix=home.)PUT/content/:key🔐 admin+Actualizar valor/imagen de una claveGET/POST/PUT/PATCH/process-steps...mixtoLectura 🌐, escritura 🔐 admin+GET/POST/PUT/PATCH/faqs...mixtoLectura 🌐 (publicadas), escritura 🔐 admin+GET/POST/PUT/PATCH/testimonials...mixtoLectura 🌐 (publicados), escritura 🔐 admin+GET/contact-info🌐Datos de contacto (footer, WhatsApp, mapa)PUT/contact-info🔐 admin+Actualizar (singleton)
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| GET | /content | 🌐 | Contenido por claves. Query `prefix` (ej. `home.`) → `{ key: { value, image, type } }`. |
+| PUT | /content/:key | 🔐 admin+ | Upsert. **Lista blanca** en `backend/src/config/contentKeys.js`; clave desconocida → 400. |
+| GET | /process-steps | 🌐 | Etapas activas, orden asc. |
+| GET | /process-steps/all | 🔐 admin+ | Todas. |
+| POST | /process-steps | 🔐 admin+ | Crear. |
+| PUT | /process-steps/:id | 🔐 admin+ | Actualizar. |
+| PATCH | /process-steps/:id/order | 🔐 admin+ | `{ direction: "up"\|"down" }`. |
+| PATCH | /process-steps/:id/active | 🔐 admin+ | `{ active }`. |
+| GET | /faqs | 🌐 | Publicadas. |
+| GET | /faqs/all | 🔐 admin+ | Todas. |
+| POST / PUT / PATCH publish\|order / DELETE | /faqs… | 🔐 admin+ | CRUD; DELETE = despublicar. |
+| GET | /testimonials | 🌐 | Publicados. |
+| GET | /testimonials/all | 🔐 admin+ | Todos. |
+| POST / PUT / PATCH publish\|order / DELETE | /testimonials… | 🔐 admin+ | CRUD; DELETE = despublicar. |
+| GET | /contact-info | 🌐 | Singleton (se crea vacío si no existe). |
+| PUT | /contact-info | 🔐 admin+ | Actualizar singleton. |
 
+**Galería Nosotros:** no hay type `gallery`. Se usan claves `nosotros.galeria.1` … `nosotros.galeria.8` con `type: image` (campo `image` / `value` según uso). Documentado en contentKeys.
+
+**Legales:** claves `legal.privacidad` y `legal.terminos` (richtext). Edición en `/admin/legales` (módulo dedicado; no mezclado con Nosotros). Seed incluye plantilla colombiana con aviso `[REVISAR CON EL CLIENTE ANTES DE PUBLICAR]`.
+
+Seed: `npm run seed:content` (home.*, nosotros.*, legal.*, 8 process-steps, 5 FAQs, ContactInfo placeholder).
 
 Reglas transversales
 
@@ -114,3 +136,30 @@ Sanitización de entradas (mongo-sanitize) y helmet activo.
 Endpoints de escritura devuelven el recurso actualizado en data (el frontend refresca sin re-fetch).
 Paginación estándar: data: { items, total, page, pages }.
 Todo endpoint nuevo se documenta aquí antes de implementarse.
+
+Errores — ✅ (D-017, Sprint 4)
+
+Estándar: el mensaje debe decir **qué falló** y **cómo corregirlo**. Si el error pertenece a un campo, la respuesta incluye `data.fields` para que el frontend lo pinte bajo el input (sin toast duplicado).
+
+Formato:
+
+```json
+{
+  "success": false,
+  "data": { "fields": { "email": "Ya existe un registro con este correo electrónico. Usa otro valor e intenta de nuevo." } },
+  "message": "Ya existe un registro con este correo electrónico. Usa otro valor e intenta de nuevo."
+}
+```
+
+| Caso | HTTP | Mensaje (ejemplo) | `data.fields` |
+| --- | --- | --- | --- |
+| Validación express-validator / Mongoose | 400 | Lista de problemas en español | Sí, por campo |
+| Clave duplicada (11000) | 400 | `Ya existe un registro con este {campo}. Usa otro valor e intenta de nuevo.` | Sí (`email`, `slug`, …) |
+| Multer LIMIT_FILE_SIZE (imagen 3MB / adjunto 5MB) | 400 | `La imagen/archivo supera el tamaño máximo permitido (NMB). Reduce su peso e intenta de nuevo.` | No |
+| Multer LIMIT_FILE_COUNT | 400 | `Máximo N archivos por envío. Quita algunos e intenta de nuevo.` | No |
+| Tipo de archivo no permitido | 400 | `Formato no permitido. Usa JPG, PNG o WEBP.` (o PDF en adjuntos) | No |
+| CastError ObjectId | 404 | `El recurso solicitado no existe. Verifica el enlace o selecciona otro elemento.` | No |
+| Body JSON demasiado grande | 413 | `El contenido enviado es demasiado grande. Reduce el tamaño…` | No |
+| Sin red / timeout (frontend) | — | `No hay conexión con el servidor. Verifica tu internet e intenta de nuevo.` | — |
+
+Frontend: si hay `data.fields` → error bajo cada campo + foco al primero; toast solo para errores sin campo (red, 5xx, 429). ImageUploader y QuoteForm validan peso/tipo **antes** de enviar y muestran el motivo por archivo (`logo.png — supera 3MB (pesa 4.2MB)`).

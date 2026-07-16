@@ -12,6 +12,10 @@ import {
   listCategoriesRequest,
   listProductsRequest,
 } from "../../services/quotes.service";
+import {
+  formatFileSizeMb,
+  getErrorFields,
+} from "../../utils/formErrors";
 import "./QuoteForm.css";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -298,6 +302,7 @@ function QuoteForm() {
     delete nextErrors.attachments;
 
     const valid = [];
+    const rejected = [];
 
     for (const file of incoming) {
       const extension = getExtension(file.name);
@@ -305,12 +310,16 @@ function QuoteForm() {
       const extensionOk = ALLOWED_EXTENSIONS.includes(extension);
 
       if (!typeOk || !extensionOk) {
-        nextErrors.attachments = "Solo se permiten archivos PDF, JPG, PNG o WEBP";
+        rejected.push(
+          `${file.name} — formato no permitido. Usa PDF, JPG, PNG o WEBP.`
+        );
         continue;
       }
 
       if (file.size > MAX_FILE_SIZE) {
-        nextErrors.attachments = "Cada archivo no puede superar 5 MB";
+        rejected.push(
+          `${file.name} — supera 5MB (pesa ${formatFileSizeMb(file.size)}MB). Reduce su peso e intenta de nuevo.`
+        );
         continue;
       }
 
@@ -318,13 +327,22 @@ function QuoteForm() {
     }
 
     setFiles((current) => {
-      const merged = [...current, ...valid].slice(0, MAX_FILES);
-      if (current.length + valid.length > MAX_FILES) {
-        nextErrors.attachments = "Puedes adjuntar máximo 3 archivos";
+      const available = Math.max(0, MAX_FILES - current.length);
+      const accepted = valid.slice(0, available);
+
+      if (valid.length > available || current.length + valid.length > MAX_FILES) {
+        rejected.push(
+          `Máximo ${MAX_FILES} archivos por envío. Quita alguno antes de agregar más.`
+        );
       }
-      return merged;
+
+      if (rejected.length) {
+        nextErrors.attachments = rejected.join(" ");
+      }
+
+      setErrors(nextErrors);
+      return [...current, ...accepted];
     });
-    setErrors(nextErrors);
   }
 
   function removeFile(index) {
@@ -389,6 +407,21 @@ function QuoteForm() {
 
       if (status === 429) {
         showWarning(message);
+        return;
+      }
+
+      const fields = getErrorFields(error);
+      if (fields) {
+        // Map nested keys like contact.email → email when possible
+        const normalized = { ...fields };
+        Object.entries(fields).forEach(([key, value]) => {
+          const leaf = key.includes(".") ? key.split(".").pop() : key;
+          if (leaf && !normalized[leaf]) {
+            normalized[leaf] = value;
+          }
+        });
+        setErrors((current) => ({ ...current, ...normalized }));
+        focusFirstError(normalized);
         return;
       }
 

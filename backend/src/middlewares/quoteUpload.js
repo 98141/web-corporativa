@@ -39,9 +39,12 @@ function fileFilter(_req, file, cb) {
 
   if (!ALLOWED_EXTENSIONS.has(extension) || !ALLOWED_MIMETYPES.has(mimetype)) {
     const error = new Error(
-      "Solo se permiten archivos PDF, JPG, PNG o WEBP"
+      "Formato no permitido. Usa PDF, JPG, PNG o WEBP."
     );
     error.statusCode = 400;
+    error.uploadKind = "attachment";
+    error.maxFileSizeMb = 5;
+    error.maxFiles = 3;
     return cb(error);
   }
 
@@ -56,6 +59,10 @@ const quoteUpload = multer({
     fileSize: 5 * 1024 * 1024,
   },
 });
+
+quoteUpload.uploadKind = "attachment";
+quoteUpload.maxFileSizeMb = 5;
+quoteUpload.maxFiles = 3;
 
 // La extensión y el mimetype ya validados en fileFilter son metadata que
 // declara el cliente; esta comprobación lee los primeros bytes reales del

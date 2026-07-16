@@ -7,6 +7,11 @@ const productsRoutes = require("./products.routes");
 const servicesRoutes = require("./services.routes");
 const quotesRoutes = require("./quotes.routes");
 const uploadsRoutes = require("./uploads.routes");
+const contentRoutes = require("./content.routes");
+const processStepsRoutes = require("./processSteps.routes");
+const faqsRoutes = require("./faqs.routes");
+const testimonialsRoutes = require("./testimonials.routes");
+const contactInfoRoutes = require("./contactInfo.routes");
 
 const router = express.Router();
 
@@ -18,5 +23,10 @@ router.use("/products", productsRoutes);
 router.use("/services", servicesRoutes);
 router.use("/quotes", quotesRoutes);
 router.use("/uploads", uploadsRoutes);
+router.use("/content", contentRoutes);
+router.use("/process-steps", processStepsRoutes);
+router.use("/faqs", faqsRoutes);
+router.use("/testimonials", testimonialsRoutes);
+router.use("/contact-info", contactInfoRoutes);
 
 module.exports = router;

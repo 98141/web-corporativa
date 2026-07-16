@@ -113,7 +113,7 @@ js{
 
 Las solicitudes nunca se eliminan (historial comercial).
 
-ProcessStep — 🔜 (Sprint 4)
+ProcessStep — ✅ (Sprint 4)
 
 js{
   title:       { type: String, required: true },
@@ -126,7 +126,7 @@ js{
 
 Seed (8 etapas): idea del cliente → análisis del requerimiento → definición de fórmula (propia o estándar) → presentación y empaque → cotización → aprobación de muestras → fabricación → envasado, etiquetado y entrega.
 
-SiteContent — 🔜 (Sprint 4)
+SiteContent — ✅ (Sprint 4)
 
 js{
   key:   { type: String, required: true, unique: true },      // ej: "home.hero.title"
@@ -135,9 +135,12 @@ js{
   image: { type: String }
 }
 
-Claves por página con prefijo: home.*, nosotros.*, proceso.*, footer.*.
+Claves por página con prefijo: home.*, nosotros.*, proceso.*, footer.*, legal.*.
+Lista blanca: `backend/src/config/contentKeys.js`.
+Galería Nosotros: `nosotros.galeria.1` … `nosotros.galeria.8` (type image por slot).
+Legales: `legal.privacidad`, `legal.terminos` (richtext; plantilla Ley 1581 — revisar con cliente). Admin: `/admin/legales`.
 
-FAQ — 🔜 (Sprint 4)
+FAQ — ✅ (Sprint 4)
 
 js{
   question:  { type: String, required: true },
@@ -146,7 +149,7 @@ js{
   published: { type: Boolean, default: true }
 }
 
-Testimonial — 🔜 (Sprint 4)
+Testimonial — ✅ (Sprint 4)
 
 js{
   name:      { type: String, required: true },
@@ -157,7 +160,7 @@ js{
   published: { type: Boolean, default: false }                // requiere autorización del cliente
 }
 
-ContactInfo — 🔜 (Sprint 4) — documento único (singleton)
+ContactInfo — ✅ (Sprint 4) — documento único (singleton)
 
 js{
   phone:       { type: String },

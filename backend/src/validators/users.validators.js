@@ -21,7 +21,9 @@ const createUserValidators = [
       });
 
       if (existing) {
-        throw new Error("Ya existe un usuario con ese correo");
+        throw new Error(
+          "Ya existe un registro con este correo electrónico. Usa otro valor e intenta de nuevo."
+        );
       }
 
       return true;
@@ -33,7 +35,11 @@ const createUserValidators = [
 ];
 
 const updateUserValidators = [
-  param("id").isMongoId().withMessage("Identificador de usuario inválido"),
+  param("id")
+    .isMongoId()
+    .withMessage(
+      "El recurso solicitado no existe. Verifica el enlace o selecciona otro elemento."
+    ),
   body("name")
     .optional()
     .trim()
@@ -51,7 +57,9 @@ const updateUserValidators = [
       });
 
       if (existing) {
-        throw new Error("Ya existe un usuario con ese correo");
+        throw new Error(
+          "Ya existe un registro con este correo electrónico. Usa otro valor e intenta de nuevo."
+        );
       }
 
       return true;
@@ -67,12 +75,20 @@ const updateUserValidators = [
 ];
 
 const updatePasswordValidators = [
-  param("id").isMongoId().withMessage("Identificador de usuario inválido"),
+  param("id")
+    .isMongoId()
+    .withMessage(
+      "El recurso solicitado no existe. Verifica el enlace o selecciona otro elemento."
+    ),
   passwordRules,
 ];
 
 const toggleActiveValidators = [
-  param("id").isMongoId().withMessage("Identificador de usuario inválido"),
+  param("id")
+    .isMongoId()
+    .withMessage(
+      "El recurso solicitado no existe. Verifica el enlace o selecciona otro elemento."
+    ),
   body("active")
     .isBoolean()
     .withMessage("El campo active debe ser verdadero o falso"),

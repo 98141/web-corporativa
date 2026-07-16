@@ -10,6 +10,7 @@ import {
   updatePasswordRequest,
   updateUserRequest,
 } from "../../services/users.service";
+import { getErrorFields } from "../../utils/formErrors";
 import "./UsersPage.css";
 
 const EMPTY_FORM = {
@@ -164,8 +165,12 @@ function UsersPage() {
 
       showSuccess("Guardado correctamente");
       closeForm();
-    } catch {
-      // Toast automático del interceptor
+    } catch (error) {
+      const fields = getErrorFields(error);
+      if (fields) {
+        setFormErrors((current) => ({ ...current, ...fields }));
+      }
+      // Toast solo si no hay fields (interceptor lo omite cuando hay fields)
     } finally {
       setSaving(false);
     }

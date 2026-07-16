@@ -37,8 +37,12 @@ function fileFilter(_req, file, cb) {
   const mimetype = String(file.mimetype || "").toLowerCase();
 
   if (!ALLOWED_EXTENSIONS.has(extension) || !ALLOWED_MIMETYPES.has(mimetype)) {
-    const error = new Error("Solo se permiten imágenes JPG, PNG o WEBP");
+    const error = new Error(
+      "Formato no permitido. Usa JPG, PNG o WEBP."
+    );
     error.statusCode = 400;
+    error.uploadKind = "image";
+    error.maxFileSizeMb = 3;
     return cb(error);
   }
 
@@ -53,6 +57,10 @@ const imageUpload = multer({
     fileSize: 3 * 1024 * 1024,
   },
 });
+
+imageUpload.uploadKind = "image";
+imageUpload.maxFileSizeMb = 3;
+imageUpload.maxFiles = 1;
 
 function removeUploadedFile(filePath) {
   if (!filePath) {

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import logoNaisad from "../../../assets/logo_naisad.png";
-import { CONTACT_PLACEHOLDERS } from "../../../constants/contact";
+import { usePublicSite } from "../../../context/PublicSiteContext";
 import "./Footer.css";
 
 const FOOTER_LINKS = [
@@ -16,6 +16,8 @@ const FOOTER_LINKS = [
 ];
 
 function Footer() {
+  const { contactInfo, footerTagline } = usePublicSite();
+
   return (
     <footer className="public-footer">
       <div className="public-footer__inner container">
@@ -23,7 +25,7 @@ function Footer() {
           <div className="public-footer__logo-card">
             <img src={logoNaisad} alt="Industrias Naisad" />
           </div>
-          <p className="public-footer__slogan">Cuida tu hogar</p>
+          <p className="public-footer__slogan">{footerTagline}</p>
           <p className="public-footer__desc">
             Fabrica con calidad industrial para aseo del hogar, cuidado de
             prendas, cuidado personal y marcas privadas.
@@ -44,10 +46,14 @@ function Footer() {
         <div className="public-footer__col">
           <h2>Contacto</h2>
           <ul>
-            <li>{CONTACT_PLACEHOLDERS.phone}</li>
-            <li>{CONTACT_PLACEHOLDERS.email}</li>
-            <li>{CONTACT_PLACEHOLDERS.address}</li>
-            <li>{CONTACT_PLACEHOLDERS.hours}</li>
+            {contactInfo?.phone ? <li>{contactInfo.phone}</li> : null}
+            {contactInfo?.email ? (
+              <li>
+                <a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a>
+              </li>
+            ) : null}
+            {contactInfo?.address ? <li>{contactInfo.address}</li> : null}
+            {contactInfo?.hours ? <li>{contactInfo.hours}</li> : null}
           </ul>
         </div>
       </div>

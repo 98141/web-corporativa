@@ -1,13 +1,17 @@
-import { WHATSAPP_MESSAGE, WHATSAPP_NUMBER } from "../../../constants/contact";
+import { usePublicSite } from "../../../context/PublicSiteContext";
 import "./WhatsAppButton.css";
 
 function WhatsAppButton() {
-  const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
+  const { whatsappHref } = usePublicSite();
+
+  if (!whatsappHref) {
+    return null;
+  }
 
   return (
     <a
       className="whatsapp-button"
-      href={href}
+      href={whatsappHref}
       target="_blank"
       rel="noreferrer"
       aria-label="Escribir por WhatsApp a Industrias Naisad"

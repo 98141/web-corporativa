@@ -14,7 +14,11 @@ function cleanStringArray(value) {
     .filter(Boolean);
 }
 
-const mongoIdParam = param("id").isMongoId().withMessage("Identificador inválido");
+const mongoIdParam = param("id")
+  .isMongoId()
+  .withMessage(
+    "El recurso solicitado no existe. Verifica el enlace o selecciona otro elemento."
+  );
 
 const orderDirectionValidators = [
   mongoIdParam,

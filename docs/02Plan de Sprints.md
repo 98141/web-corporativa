@@ -44,11 +44,11 @@ CRUD de Category, Product, Service (lectura pública / escritura protegida), ges
 Cierre: borradores invisibles en público; orden del panel = orden del sitio; CTA de cada ficha preselecciona el producto en el formulario (`/contacto?producto={slug}#cotizacion`).
 
 
-Sprint 4 — Contenido institucional y páginas públicas (1.5 semanas)
+Sprint 4 — Contenido institucional y páginas públicas (1.5 semanas) — ✅ cerrado 15/07/2026
 
-SiteContent por claves, ProcessStep, FAQ, Testimonial, ContactInfo. Páginas finales: Inicio (hero, categorías y servicios destacados, proceso resumido, testimonios, CTA), Nosotros (una página con secciones + galería), Proceso de maquila (etapas dinámicas), Contacto final, FAQ, legales. Botón WhatsApp con número administrable.
+SiteContent por claves, ProcessStep, FAQ, Testimonial, ContactInfo. Páginas finales: Inicio, Nosotros (secciones + galería + lightbox), Proceso de maquila (timeline), Contacto (info + mapa + QuoteForm), FAQ (acordeón), legales (`legal.*`). Panel admin de contenido (grupo Contenido) + `/admin/legales`. `PublicSiteContext` cachea contact-info y alimenta WhatsApp flotante y footer.
 
-Cierre: todo texto/imagen visible del sitio editable desde el panel sin tocar código.
+Cierre: texto/imagen de contenido editorial y contacto editable desde el panel; estructura de layout/navegación en código (D-012). Seed `npm run seed:content` incluye legal con aviso `[REVISAR CON EL CLIENTE ANTES DE PUBLICAR]`.
 
 
 Sprint 5 — Dashboard, SEO y calidad (1 semana)

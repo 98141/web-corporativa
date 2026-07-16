@@ -9,6 +9,7 @@ const {
 } = require("../middlewares/quoteUpload");
 const { auth, authorize } = require("../middlewares/auth");
 const { fail } = require("../utils/apiResponse");
+const { mapMulterError } = require("../utils/errorMessages");
 const { createQuoteValidators } = require("../validators/quotes.validators");
 const {
   listQuotesValidators,
@@ -46,27 +47,26 @@ const quoteLimiter = rateLimit({
   },
 });
 
+const attachmentContext = {
+  kind: "attachment",
+  maxFileSizeMb: 5,
+  maxFiles: 3,
+};
+
 function handleQuoteUpload(req, res, next) {
   quoteUpload.array("attachments", 3)(req, res, (error) => {
     if (error) {
-      if (error.code === "LIMIT_FILE_SIZE") {
-        return fail(res, "Cada archivo no puede superar 5 MB", 400);
-      }
-
-      if (error.code === "LIMIT_FILE_COUNT" || error.code === "LIMIT_UNEXPECTED_FILE") {
-        return fail(res, "Puedes adjuntar máximo 3 archivos", 400);
-      }
-
-      return fail(
-        res,
-        error.message || "No fue posible procesar los archivos",
-        error.statusCode || 400
-      );
+      const mapped = mapMulterError(error, attachmentContext);
+      return fail(res, mapped.message, mapped.statusCode);
     }
 
     if (req.files?.length && !verifyUploadedFiles(req.files)) {
       removeUploadedFiles(req.files);
-      return fail(res, "Uno de los archivos no coincide con el tipo declarado", 400);
+      return fail(
+        res,
+        "Uno de los archivos no coincide con el tipo declarado. Usa PDF, JPG, PNG o WEBP reales e intenta de nuevo.",
+        400
+      );
     }
 
     return next();

@@ -1,0 +1,38 @@
+.rich-text {
+  color: var(--color-dark);
+  line-height: 1.65;
+}
+
+.rich-text p {
+  margin: 0 0 0.85rem;
+}
+
+.rich-text p:last-child {
+  margin-bottom: 0;
+}
+
+.rich-text h2,
+.rich-text h3 {
+  margin: 1.25rem 0 0.65rem;
+  color: var(--color-secondary);
+  font-family: var(--font-heading);
+}
+
+.rich-text h2:first-child,
+.rich-text h3:first-child {
+  margin-top: 0;
+}
+
+.rich-text ul,
+.rich-text ol {
+  margin: 0 0 0.85rem;
+  padding-left: 1.25rem;
+}
+
+.rich-text li + li {
+  margin-top: 0.35rem;
+}
+
+.rich-text strong {
+  color: var(--color-secondary);
+}

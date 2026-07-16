@@ -13,6 +13,7 @@ import {
   listProductsAllRequest,
   updateProductRequest,
 } from "../../services/products.service";
+import { getErrorFields } from "../../utils/formErrors";
 import { slugify } from "../../utils/slugify";
 import "./catalogAdmin.css";
 import "./ProductFormPage.css";
@@ -362,8 +363,18 @@ function ProductFormPage() {
           allowLeaveRef.current = false;
         });
       }
-    } catch {
-      // Toast del interceptor
+    } catch (error) {
+      const fields = getErrorFields(error);
+      if (fields) {
+        setErrors((current) => ({ ...current, ...fields }));
+        const firstKey = ["name", "category", "slug", "shortDesc"].find(
+          (key) => fields[key]
+        );
+        if (firstKey) {
+          const node = document.querySelector(`[name="${firstKey}"]`);
+          node?.focus?.();
+        }
+      }
     } finally {
       setSavingDraft(false);
       setSavingPublish(false);

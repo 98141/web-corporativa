@@ -1,0 +1,121 @@
+.about-page__intro {
+  max-width: 44rem;
+  font-size: var(--text-lg);
+}
+
+.about-page__cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.about-page__cards--skel {
+  min-height: 12rem;
+}
+
+.about-page__card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.35rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.about-page__card h3 {
+  margin: 0;
+  color: var(--color-secondary);
+  font-size: var(--text-lg);
+}
+
+.about-page__split-stack {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.about-page__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: var(--space-xl);
+  align-items: center;
+}
+
+.about-page__split--image-right .about-page__split-media {
+  order: 2;
+}
+
+.about-page__split-media {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.about-page__split-copy {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.about-page__split-copy h2 {
+  margin: 0;
+  color: var(--color-secondary);
+  font-size: clamp(1.5rem, 3vw, var(--text-2xl));
+}
+
+.about-page__gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.about-page__gallery--skel {
+  min-height: 10rem;
+}
+
+.about-page__gallery-skel {
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  background: #e8ebf2;
+  animation: public-shimmer 1.2s linear infinite;
+}
+
+.about-page__gallery-item {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: zoom-in;
+  background: var(--color-light);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.about-page__gallery-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.about-page__gallery-item img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 980px) {
+  .about-page__cards {
+    grid-template-columns: 1fr;
+  }
+
+  .about-page__split,
+  .about-page__split--image-right .about-page__split-media {
+    grid-template-columns: 1fr;
+    order: initial;
+  }
+
+  .about-page__gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .about-page__gallery {
+    grid-template-columns: 1fr;
+  }
+}

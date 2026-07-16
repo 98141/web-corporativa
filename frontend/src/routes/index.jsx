@@ -3,8 +3,6 @@ import { Route, Routes, useOutletContext } from "react-router-dom";
 import AdminLayout from "../layouts/AdminLayout";
 import PublicLayout from "../layouts/PublicLayout";
 import ProtectedRoute from "./ProtectedRoute";
-import PlaceholderPage from "../pages/admin/PlaceholderPage";
-
 const LoginPage = lazy(() => import("../pages/admin/LoginPage"));
 const DashboardPage = lazy(() => import("../pages/admin/DashboardPage"));
 const UsersPage = lazy(() => import("../pages/admin/UsersPage"));
@@ -15,6 +13,13 @@ const CategoriesPage = lazy(() => import("../pages/admin/CategoriesPage"));
 const ServicesPage = lazy(() => import("../pages/admin/ServicesPage"));
 const AdminProductsPage = lazy(() => import("../pages/admin/ProductsPage"));
 const ProductFormPage = lazy(() => import("../pages/admin/ProductFormPage"));
+const ContentHomePage = lazy(() => import("../pages/admin/ContentHomePage"));
+const ContentAboutPage = lazy(() => import("../pages/admin/ContentAboutPage"));
+const AdminProcessPage = lazy(() => import("../pages/admin/ProcessPage"));
+const FaqsPage = lazy(() => import("../pages/admin/FaqsPage"));
+const TestimonialsPage = lazy(() => import("../pages/admin/TestimonialsPage"));
+const ContactInfoPage = lazy(() => import("../pages/admin/ContactInfoPage"));
+const LegalPage = lazy(() => import("../pages/admin/LegalPage"));
 
 const HomePage = lazy(() => import("../pages/public/HomePage"));
 const AboutPage = lazy(() => import("../pages/public/AboutPage"));
@@ -60,10 +65,13 @@ function AppRoutes() {
               <Route path="productos/:id/editar" element={<ProductFormPage />} />
               <Route path="categorias" element={<CategoriesPage />} />
               <Route path="servicios" element={<ServicesPage />} />
-              <Route
-                path="contenido"
-                element={<PlaceholderPage title="Contenido" />}
-              />
+              <Route path="inicio" element={<ContentHomePage />} />
+              <Route path="nosotros" element={<ContentAboutPage />} />
+              <Route path="proceso" element={<AdminProcessPage />} />
+              <Route path="faqs" element={<FaqsPage />} />
+              <Route path="testimonios" element={<TestimonialsPage />} />
+              <Route path="contacto-info" element={<ContactInfoPage />} />
+              <Route path="legales" element={<LegalPage />} />
             </Route>
 
             <Route element={<ProtectedRoute roles={["superadmin"]} />}>

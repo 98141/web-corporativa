@@ -1,4 +1,9 @@
 import axios from "axios";
+import {
+  getErrorFields,
+  isNetworkError,
+  NETWORK_ERROR_MESSAGE,
+} from "../utils/formErrors";
 
 const TOKEN_KEY = "naisad_admin_token";
 
@@ -112,6 +117,12 @@ api.interceptors.response.use(
 
     const status = error.response?.status;
     const skipErrorToast = Boolean(error.config?.skipErrorToast);
+    const fieldErrors = getErrorFields(error);
+
+    // D-017: si hay data.fields, el formulario los pinta; no toast duplicado.
+    const shouldSkipToastForFields = Boolean(
+      fieldErrors && Object.keys(fieldErrors).length > 0
+    );
 
     if (status === 401 && !isLoginApiRequest(error.config)) {
       if (isAdminProtectedPath()) {
@@ -119,15 +130,32 @@ api.interceptors.response.use(
       } else {
         authHandlers.onUnauthorizedClear();
       }
-    } else if (status && status !== 401 && !skipErrorToast && !isLoginApiRequest(error.config)) {
-      toastHandlers.onError(getErrorMessage(error));
+    } else if (
+      !skipErrorToast &&
+      !shouldSkipToastForFields &&
+      !isLoginApiRequest(error.config)
+    ) {
+      if (isNetworkError(error)) {
+        toastHandlers.onError(NETWORK_ERROR_MESSAGE);
+      } else if (status && status !== 401) {
+        toastHandlers.onError(getErrorMessage(error));
+      } else if (!status && error.message) {
+        toastHandlers.onError(NETWORK_ERROR_MESSAGE);
+      }
     }
 
     return Promise.reject(error);
   }
 );
 
-export function getErrorMessage(error, fallback = "Ocurrió un error inesperado") {
+export function getErrorMessage(
+  error,
+  fallback = "Ocurrió un error. Intenta de nuevo."
+) {
+  if (isNetworkError(error)) {
+    return NETWORK_ERROR_MESSAGE;
+  }
+
   return error?.response?.data?.message || error?.message || fallback;
 }
 
