@@ -24,3 +24,8 @@ dist-ssr
 *.sw?
 
 .env*
+
+# Lighthouse local reports
+lh-*.json
+lighthouse-*.json
+fonts-temp.css

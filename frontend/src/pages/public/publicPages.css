@@ -1,0 +1,118 @@
+.public-page__hero {
+  padding: var(--space-xl) 0;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(200, 50, 43, 0.14), transparent 34%),
+    linear-gradient(135deg, #121a31 0%, var(--color-secondary) 55%, var(--color-secondary-light) 100%);
+  color: var(--color-white);
+}
+
+.public-page__hero--short {
+  padding: var(--space-lg) 0;
+}
+
+.public-page__hero h1 {
+  margin: 0 0 0.5rem;
+  color: var(--color-white);
+  font-size: clamp(2rem, 4vw, var(--text-3xl));
+  font-weight: 800;
+}
+
+.public-page__hero p {
+  margin: 0;
+  max-width: 40rem;
+  color: rgba(255, 255, 255, 0.86);
+  line-height: 1.55;
+}
+
+.public-page__section {
+  padding: var(--space-2xl) 0;
+}
+
+.public-page__section--muted {
+  background: var(--color-light);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.public-page__section-head {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: var(--space-lg);
+  max-width: 42rem;
+}
+
+.public-page__section-head h2 {
+  margin: 0;
+  color: var(--color-secondary);
+  font-size: clamp(1.65rem, 3vw, var(--text-2xl));
+}
+
+.public-page__section-head p {
+  margin: 0;
+  color: var(--color-gray);
+  line-height: 1.55;
+}
+
+.public-page__cta {
+  padding: var(--space-2xl) 0;
+  background:
+    radial-gradient(circle at 12% 20%, rgba(200, 50, 43, 0.18), transparent 28%),
+    linear-gradient(135deg, #121a31 0%, var(--color-secondary) 55%, #243761 100%);
+  color: var(--color-white);
+}
+
+.public-page__cta-inner {
+  display: grid;
+  gap: var(--space-sm);
+  max-width: 40rem;
+}
+
+.public-page__cta h2 {
+  margin: 0;
+  color: var(--color-white);
+  font-size: clamp(1.75rem, 3.5vw, var(--text-2xl));
+}
+
+.public-page__cta p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.86);
+  line-height: 1.55;
+}
+
+.public-page__skel {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.public-page__skel-line {
+  height: 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e8ebf2, #f4f6fb, #e8ebf2);
+  background-size: 200% 100%;
+  animation: public-shimmer 1.2s linear infinite;
+}
+
+.public-page__skel-line--title {
+  height: 1.5rem;
+  width: 60%;
+}
+
+.public-page__skel-line--short {
+  width: 40%;
+}
+
+@keyframes public-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .public-page__section,
+  .public-page__cta {
+    padding: var(--space-xl) 0;
+  }
+}

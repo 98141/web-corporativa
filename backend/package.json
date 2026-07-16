@@ -4,6 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "seed": "node src/scripts/seed.js",
+    "seed:superadmin": "node src/scripts/seed.js",
+    "seed:catalog": "node src/scripts/seedCatalog.js",
+    "seed:content": "node src/scripts/seedContent.js",
+    "explain:indexes": "node src/scripts/explainIndexes.js",
+    "qa:sprint5": "node src/scripts/qaSprint5.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -12,18 +20,22 @@
   "type": "commonjs",
   "dependencies": {
     "bcryptjs": "^3.0.3",
-    "cloudinary": "^2.10.0",
-    "cookie-parser": "^1.4.7",
+    "compression": "^1.8.1",
     "cors": "^2.8.6",
+    "dompurify": "^3.4.12",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "express-mongo-sanitize": "^2.2.0",
     "express-rate-limit": "^8.5.2",
     "express-validator": "^7.3.2",
     "helmet": "^8.2.0",
+    "jsdom": "^29.1.1",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.7.3",
     "morgan": "^1.11.0",
-    "multer": "^2.2.0"
+    "multer": "^2.2.0",
+    "nodemailer": "^9.0.3",
+    "sharp": "^0.35.3"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

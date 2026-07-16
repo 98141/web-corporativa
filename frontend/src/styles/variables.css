@@ -1,0 +1,51 @@
+:root {
+  --color-primary: #c8322b;
+  --color-primary-dark: #8f1f1a;
+  --color-primary-light: #fdeceb;
+  --color-secondary: #1f2b4d;
+  --color-secondary-light: #2e3f6e;
+
+  --color-white: #ffffff;
+  --color-light: #f7f7f7;
+  --color-dark: #1c1c1c;
+  --color-gray: #666666;
+  --color-border: #e5e5e5;
+
+  --color-success: #1e8e5a;
+  --color-warning: #d99a1b;
+  --color-error: #c8322b;
+  --color-info: #2563eb;
+  --color-whatsapp: #25d366;
+  --color-whatsapp-dark: #1ebe57;
+
+  --font-heading: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --font-base: "Inter", "Segoe UI", system-ui, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: 2.75rem;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --shadow-sm: 0 2px 8px rgba(28, 28, 28, 0.08);
+  --shadow-md: 0 8px 24px rgba(28, 28, 28, 0.12);
+  --shadow-lg: 0 16px 40px rgba(31, 43, 77, 0.16);
+
+  --container-width: 1180px;
+
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.5rem;
+  --space-xl: 4rem;
+  --space-2xl: 6rem;
+
+  --transition-base: 0.2s ease;
+  --focus-ring: 0 0 0 3px rgba(200, 50, 43, 0.35);
+}

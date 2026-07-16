@@ -1,0 +1,35 @@
+.forbidden-panel {
+  max-width: 36rem;
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.forbidden-panel h2 {
+  margin: 0 0 var(--space-sm);
+  font-size: var(--text-xl);
+  color: var(--color-primary);
+}
+
+.forbidden-panel p {
+  margin: 0 0 var(--space-md);
+  color: var(--color-gray);
+}
+
+.forbidden-panel__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-secondary);
+  color: var(--color-white);
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+.forbidden-panel__link:hover {
+  background: var(--color-secondary-light);
+}

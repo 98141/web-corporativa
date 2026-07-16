@@ -1,0 +1,14 @@
+.process-step-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+
+.process-step-icon svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}

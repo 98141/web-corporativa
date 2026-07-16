@@ -1,0 +1,8 @@
+.faq-page__content {
+  max-width: 48rem;
+}
+
+.faq-page__empty {
+  margin: 0;
+  color: var(--color-gray);
+}

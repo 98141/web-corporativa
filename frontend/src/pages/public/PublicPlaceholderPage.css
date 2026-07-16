@@ -1,0 +1,22 @@
+.public-placeholder__hero {
+  min-height: min(52vh, 28rem);
+  display: grid;
+  align-items: end;
+  padding: var(--space-2xl) 0 var(--space-xl);
+  background:
+    radial-gradient(circle at 80% 20%, rgba(200, 50, 43, 0.16), transparent 35%),
+    linear-gradient(135deg, #121a31 0%, var(--color-secondary) 48%, var(--color-secondary-light) 100%);
+  color: var(--color-white);
+}
+
+.public-placeholder__hero h1 {
+  margin: 0 0 0.5rem;
+  color: var(--color-white);
+  font-size: clamp(2rem, 4vw, var(--text-3xl));
+}
+
+.public-placeholder__hero p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: var(--text-lg);
+}
