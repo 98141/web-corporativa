@@ -8,6 +8,7 @@ const {
   publishValidators,
   featureValidators,
   idParamValidators,
+  listProductsQuery,
 } = require("../validators/catalog.validators");
 const {
   listPublishedProducts,
@@ -24,9 +25,9 @@ const {
 const router = express.Router();
 const adminOnly = [auth, authorize("admin", "superadmin")];
 
-router.get("/", listPublishedProducts);
+router.get("/", listProductsQuery, validate, listPublishedProducts);
 router.get("/slug/:slug", getProductBySlug);
-router.get("/all", ...adminOnly, listAllProducts);
+router.get("/all", ...adminOnly, listProductsQuery, validate, listAllProducts);
 router.post("/", ...adminOnly, createProductValidators, validate, createProduct);
 router.put("/:id", ...adminOnly, updateProductValidators, validate, updateProduct);
 router.patch(

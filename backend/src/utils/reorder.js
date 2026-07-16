@@ -29,14 +29,24 @@ async function moveByDirection(Model, id, direction, siblingFilter = {}) {
   const [item] = siblings.splice(index, 1);
   siblings.splice(targetIndex, 0, item);
 
-  await Promise.all(
-    siblings.map(async (sibling, order) => {
-      if (sibling.order !== order) {
-        sibling.order = order;
-        await sibling.save();
-      }
-    })
-  );
+  // Un solo bulkWrite (en vez de N saves concurrentes) reduce la ventana de
+  // carrera entre dos reordenamientos simultáneos a una sola ida y vuelta.
+  const operations = [];
+  siblings.forEach((sibling, order) => {
+    if (sibling.order !== order) {
+      sibling.order = order;
+      operations.push({
+        updateOne: {
+          filter: { _id: sibling._id },
+          update: { $set: { order } },
+        },
+      });
+    }
+  });
+
+  if (operations.length > 0) {
+    await Model.bulkWrite(operations);
+  }
 
   return siblings[targetIndex];
 }
