@@ -13,12 +13,14 @@ El backend está considerablemente más endurecido de lo que suele encontrarse e
 
 No se encontró ningún hallazgo **CRÍTICO**. Se encontró **1 ALTO** (configuración de proxy incoherente con el rate limiting, relevante para el despliegue de producción con reverse proxy que los propios docs prevén), **4 MEDIO** y **6 BAJO**, más notas operativas sin acción de código.
 
-| Severidad | Cantidad |
-| --- | --- |
-| Crítico | 0 |
-| Alto | 1 |
-| Medio | 4 |
-| Bajo | 6 |
+| Severidad | Cantidad | Corregidos |
+| --- | --- | --- |
+| Crítico | 0 | — |
+| Alto | 1 | 1 |
+| Medio | 4 | 4 |
+| Bajo | 6 | 5 (H-09 no se aplicó: decisión del proyecto, ver §5) |
+
+**Estado (16/07/2026, Fase 2 cerrada):** 10 de 11 hallazgos corregidos y verificados con `npm run qa:sprint5` (30/30) en tres lotes de commits (ALTO → MEDIO → BAJO). H-09 quedó documentado como decisión consciente de no aplicar. H-11 (nota operativa) resuelto localmente sin commit (`.env` no se versiona).
 
 ---
 
@@ -36,7 +38,7 @@ No se encontró ningún hallazgo **CRÍTICO**. Se encontró **1 ALTO** (configur
 | H-08 | BAJO | ✅ Corregido | Archivos muertos en el repo: `config/cloudinary.js` está vacío (Cloudinary ya fue removido como dependencia según docs/06-calidad) y `frontend/src/hooks/useApi.js` está vacío y sin ninguna referencia. | `backend/src/config/cloudinary.js`, `frontend/src/hooks/useApi.js` | Sin riesgo de seguridad; solo confusión/higiene (un archivo vacío con nombre de una integración de pago externo puede leerse como que "algo falta" en una auditoría futura). |
 | H-09 | BAJO | ❌ No corregido (decisión del proyecto, ver §5) | `backend/.gitignore` ignora tanto `.env` como `.env.example` (línea 5). | `backend/.gitignore:5` | `.env.example` es una plantilla sin secretos reales pensada para versionarse y documentar qué variables hacen falta; al estar en `.gitignore` nunca llega al repo (confirmado: no aparece en `git ls-files` ni en el historial). No es una fuga de credenciales — los `.env` reales tampoco se han commiteado nunca — pero sí una fricción de onboarding/despliegue evitable. |
 | H-10 | BAJO | ✅ Corregido | `listProductsQuery` está definido pero no se aplica en ninguna ruta (`GET /products`, `GET /products/all` no lo usan). | `backend/src/validators/catalog.validators.js:165-171` vs `backend/src/routes/products.routes.js:27,29` | Sin riesgo real: el controlador ya sanea `category/featured/tag/search/published` con `String()`, `escapeRegex` y `parseBoolean` antes de tocar Mongo. Es solo una inconsistencia con el patrón "validate → sanitize" que sí se sigue en el resto de rutas de escritura. |
-| H-11 | Nota operativa (no es hallazgo de código) | ⏳ Pendiente | El `JWT_SECRET` en `backend/.env` local es una frase de ejemplo predecible (cumple el mínimo de 32 caracteres que exige `validateEnv.js`, pero no es aleatoria). | `backend/.env` (no versionado) | Sin acción de código posible — es un valor de configuración, no un defecto del programa. Se deja como recordatorio: rotar por un secreto generado aleatoriamente (`openssl rand -hex 32` o similar) antes de cualquier despliegue real, incluido staging. |
+| H-11 | Nota operativa (no es hallazgo de código) | ✅ Rotado | El `JWT_SECRET` en `backend/.env` local es una frase de ejemplo predecible (cumple el mínimo de 32 caracteres que exige `validateEnv.js`, pero no es aleatoria). | `backend/.env` (no versionado) | Sin acción de código posible — es un valor de configuración, no un defecto del programa. Se deja como recordatorio: rotar por un secreto generado aleatoriamente (`openssl rand -hex 32` o similar) antes de cualquier despliegue real, incluido staging. |
 
 ---
 
