@@ -39,7 +39,7 @@ export function ToastProvider({ children }) {
   );
 
   const showError = useCallback(
-    (message) => addToast({ type: "error", message, autoClose: false }),
+    (message) => addToast({ type: "error", message, autoClose: true }),
     [addToast]
   );
 

@@ -4,11 +4,6 @@ import { usePublicSite } from "../../../context/PublicSiteContext";
 import "./Footer.css";
 
 const FOOTER_LINKS = [
-  { to: "/", label: "Inicio" },
-  { to: "/nosotros", label: "Nosotros" },
-  { to: "/soluciones", label: "Soluciones" },
-  { to: "/productos", label: "Productos" },
-  { to: "/proceso-de-maquila", label: "Proceso de maquila" },
   { to: "/contacto#cotizacion", label: "Solicitar cotización" },
   { to: "/preguntas-frecuentes", label: "Preguntas frecuentes" },
   { to: "/politica-de-privacidad", label: "Política de privacidad" },
@@ -17,11 +12,14 @@ const FOOTER_LINKS = [
 
 function Footer() {
   const { contactInfo, footerTagline } = usePublicSite();
+  const phoneHref = contactInfo?.phone
+    ? `tel:${String(contactInfo.phone).replace(/[^\d+]/g, "")}`
+    : null;
 
   return (
     <footer className="public-footer">
       <div className="public-footer__inner container">
-        <div className="public-footer__col">
+        <div className="public-footer__col public-footer__col--brand">
           <div className="public-footer__logo-card">
             <img
               src={logoNaisad}
@@ -39,7 +37,7 @@ function Footer() {
           </p>
         </div>
 
-        <div className="public-footer__col">
+        <div className="public-footer__col public-footer__col--links">
           <h2>Enlaces rápidos</h2>
           <ul>
             {FOOTER_LINKS.map((link) => (
@@ -50,10 +48,18 @@ function Footer() {
           </ul>
         </div>
 
-        <div className="public-footer__col">
+        <div className="public-footer__col public-footer__col--contact">
           <h2>Contacto</h2>
           <ul>
-            {contactInfo?.phone ? <li>{contactInfo.phone}</li> : null}
+            {contactInfo?.phone ? (
+              <li>
+                {phoneHref ? (
+                  <a href={phoneHref}>{contactInfo.phone}</a>
+                ) : (
+                  contactInfo.phone
+                )}
+              </li>
+            ) : null}
             {contactInfo?.email ? (
               <li>
                 <a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a>

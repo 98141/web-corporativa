@@ -1,9 +1,16 @@
 .login-page {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-light);
+}
+
+.login-page__main {
+  flex: 1;
   display: grid;
   place-items: center;
   padding: var(--space-md);
-  background: var(--color-light);
+  min-height: min(70vh, 36rem);
 }
 
 .login-page__card {

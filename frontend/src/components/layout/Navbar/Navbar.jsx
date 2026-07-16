@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import Button from "../../common/Button/Button";
+import { useAuth } from "../../../context/AuthContext";
 import logoNaisad from "../../../assets/logo_naisad_nav.webp";
 import "./Navbar.css";
 
@@ -13,14 +14,39 @@ const NAV_LINKS = [
   { to: "/contacto", label: "Contacto" },
 ];
 
-function Navbar() {
+const ADMIN_ACCESS_LABEL = "Acceso administradores";
+
+function AdminUserIcon() {
+  return (
+    <svg
+      className="public-navbar__admin-icon"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="8" r="3.25" />
+      <path d="M5.5 19.25c1.4-3.2 3.85-4.75 6.5-4.75s5.1 1.55 6.5 4.75" />
+    </svg>
+  );
+}
+
+function Navbar({ variant = "default" }) {
+  const { isAuthenticated } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
+  const isMinimal = variant === "minimal";
+  const adminTo = isAuthenticated ? "/admin" : "/admin/login";
 
   useEffect(() => {
     function handleScroll() {
-      setScrolled(window.scrollY > 8);
+      setScrolled(window.scrollY > 10);
     }
 
     handleScroll();
@@ -29,7 +55,7 @@ function Navbar() {
   }, []);
 
   useEffect(() => {
-    if (!menuOpen) {
+    if (!menuOpen || isMinimal) {
       return undefined;
     }
 
@@ -47,10 +73,37 @@ function Navbar() {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [menuOpen]);
+  }, [menuOpen, isMinimal]);
 
   function closeMenu() {
     setMenuOpen(false);
+  }
+
+  if (isMinimal) {
+    return (
+      <header
+        className={`public-navbar public-navbar--minimal ${
+          scrolled ? "public-navbar--scrolled" : ""
+        }`}
+      >
+        <div className="public-navbar__inner container">
+          <Link to="/" className="public-navbar__brand">
+            <img
+              src={logoNaisad}
+              alt="Industrias Naisad"
+              className="public-navbar__logo"
+              width={140}
+              height={40}
+              loading="eager"
+              decoding="async"
+            />
+          </Link>
+          <Link to="/" className="public-navbar__back">
+            ← Volver al sitio
+          </Link>
+        </div>
+      </header>
+    );
   }
 
   return (
@@ -84,6 +137,14 @@ function Navbar() {
           <Button to="/contacto#cotizacion" size="sm">
             Solicitar cotización
           </Button>
+          <Link
+            to={adminTo}
+            className="public-navbar__admin"
+            aria-label={ADMIN_ACCESS_LABEL}
+            title={ADMIN_ACCESS_LABEL}
+          >
+            <AdminUserIcon />
+          </Link>
         </nav>
 
         <button
@@ -148,6 +209,15 @@ function Navbar() {
           <Button to="/contacto#cotizacion" onClick={closeMenu}>
             Solicitar cotización
           </Button>
+          <Link
+            to={adminTo}
+            className="public-navbar__admin-mobile"
+            onClick={closeMenu}
+            title={ADMIN_ACCESS_LABEL}
+          >
+            <AdminUserIcon />
+            <span>{ADMIN_ACCESS_LABEL}</span>
+          </Link>
         </nav>
       </aside>
     </header>

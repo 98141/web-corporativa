@@ -4,7 +4,9 @@
   z-index: 1000;
   background: var(--color-white);
   border-bottom: 1px solid transparent;
-  transition: box-shadow var(--transition-base), border-color var(--transition-base);
+  transition:
+    box-shadow var(--transition-base),
+    border-color var(--transition-base);
 }
 
 .public-navbar--scrolled {
@@ -18,6 +20,15 @@
   justify-content: space-between;
   gap: var(--space-md);
   min-height: 4.5rem;
+  padding-block: 0.65rem;
+  transition:
+    min-height var(--transition-base),
+    padding-block var(--transition-base);
+}
+
+.public-navbar--scrolled .public-navbar__inner {
+  min-height: 3.5rem;
+  padding-block: 0.35rem;
 }
 
 .public-navbar__brand {
@@ -29,6 +40,11 @@
   display: block;
   height: 2.75rem;
   width: auto;
+  transition: height var(--transition-base);
+}
+
+.public-navbar--scrolled .public-navbar__logo {
+  height: 2.25rem;
 }
 
 .public-navbar__desktop {
@@ -58,6 +74,46 @@
   height: 2px;
   background: var(--color-primary);
   border-radius: 999px;
+}
+
+.public-navbar__admin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-left: 0.15rem;
+  border-radius: var(--radius-sm);
+  color: var(--color-gray);
+  transition: color var(--transition-base), background var(--transition-base);
+}
+
+.public-navbar__admin:hover,
+.public-navbar__admin:focus-visible {
+  color: var(--color-secondary);
+  background: var(--color-light);
+}
+
+.public-navbar__admin-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.public-navbar__admin-mobile {
+  display: none;
+}
+
+.public-navbar__back {
+  color: var(--color-secondary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: color var(--transition-base);
+}
+
+.public-navbar__back:hover,
+.public-navbar__back:focus-visible {
+  color: var(--color-primary);
 }
 
 .public-navbar__burger {
@@ -90,8 +146,16 @@
     display: none;
   }
 
+  .public-navbar--minimal .public-navbar__back {
+    display: inline-flex;
+  }
+
   .public-navbar__burger {
     display: block;
+  }
+
+  .public-navbar--minimal .public-navbar__burger {
+    display: none;
   }
 
   .public-navbar__backdrop.is-visible {
@@ -157,5 +221,23 @@
   .public-navbar__drawer-nav .ui-button {
     margin-top: var(--space-sm);
     width: 100%;
+  }
+
+  .public-navbar__admin-mobile {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: var(--space-sm);
+    padding: 0.9rem 0.5rem 0.35rem;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-gray);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    transition: color var(--transition-base);
+  }
+
+  .public-navbar__admin-mobile:hover,
+  .public-navbar__admin-mobile:focus-visible {
+    color: var(--color-secondary);
   }
 }

@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import "./ToastContainer.css";
 
 function ToastItem({ toast, onClose }) {
+  const durationMs = toast.type === "error" ? 5000 : 4000;
+
   useEffect(() => {
     if (!toast.autoClose) {
       return undefined;
@@ -9,15 +11,20 @@ function ToastItem({ toast, onClose }) {
 
     const timer = window.setTimeout(() => {
       onClose(toast.id);
-    }, 4000);
+    }, durationMs);
 
     return () => window.clearTimeout(timer);
-  }, [toast, onClose]);
+  }, [toast, onClose, durationMs]);
 
   return (
     <div
       className={`toast toast--${toast.type}`}
       role={toast.type === "error" ? "alert" : "status"}
+      style={
+        toast.autoClose
+          ? { "--toast-duration": `${durationMs}ms` }
+          : undefined
+      }
     >
       <p className="toast__message">{toast.message}</p>
       {toast.autoClose ? <span className="toast__progress" aria-hidden="true" /> : null}

@@ -65,7 +65,7 @@
   width: 100%;
   background: var(--color-success);
   transform-origin: left center;
-  animation: toast-progress 4s linear forwards;
+  animation: toast-progress var(--toast-duration, 4s) linear forwards;
 }
 
 @keyframes toast-in {
