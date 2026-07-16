@@ -6,8 +6,25 @@
 require("dotenv").config();
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 
 const API = process.env.QA_API_URL || "http://127.0.0.1:5000/api";
+
+// Este script crea/usa usuarios admin y asesor con contraseñas conocidas.
+// Guarda contra ejecutarlo sin querer apuntando a un entorno real.
+function assertLocalTarget() {
+  const isLocal = /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/i.test(API);
+  if (!isLocal && process.env.QA_ALLOW_REMOTE !== "true") {
+    throw new Error(
+      `QA_API_URL (${API}) no parece local. Este script crea/usa cuentas con contraseñas de prueba conocidas: ` +
+        "si de verdad quieres apuntar a este entorno, define QA_ALLOW_REMOTE=true explícitamente."
+    );
+  }
+}
+
+function randomPassword() {
+  return `Qa${crypto.randomBytes(9).toString("base64url")}1!`;
+}
 
 const results = [];
 
@@ -62,13 +79,13 @@ async function ensureUsers(superToken) {
   const users = [
     {
       email: "admin.qa@naisad.com",
-      password: "AdminQa123!",
+      password: process.env.QA_ADMIN_PASSWORD || randomPassword(),
       name: "Admin QA",
       role: "admin",
     },
     {
       email: "asesor.qa@naisad.com",
-      password: "AsesorQa123!",
+      password: process.env.QA_ASESOR_PASSWORD || randomPassword(),
       name: "Asesor QA",
       role: "asesor",
     },
@@ -78,8 +95,16 @@ async function ensureUsers(superToken) {
   const existing = list.payload?.data || [];
 
   for (const user of users) {
-    if (!existing.find((u) => u.email === user.email)) {
+    const alreadyExists = existing.find((u) => u.email === user.email);
+    if (!alreadyExists) {
       await req("POST", "/users", { token: superToken, body: user });
+    } else {
+      // Ya existe de una corrida anterior: no conocemos su contraseña actual,
+      // así que la reseteamos a la de esta corrida para poder hacer login.
+      await req("PATCH", `/users/${alreadyExists._id}/password`, {
+        token: superToken,
+        body: { password: user.password },
+      });
     }
   }
   return users;
@@ -97,6 +122,7 @@ function quoteForm(fields, files = []) {
 }
 
 async function main() {
+  assertLocalTarget();
   console.log(`QA Sprint 5 → ${API}\n`);
 
   {
@@ -111,6 +137,9 @@ async function main() {
   record("Auth", "Login superadmin", true, superLogin.user.role);
 
   const qaUsers = await ensureUsers(superLogin.token);
+  console.log(
+    `[qa] Credenciales de esta corrida — admin.qa: ${qaUsers[0].password} · asesor.qa: ${qaUsers[1].password}\n`
+  );
   const adminLogin = await login(qaUsers[0].email, qaUsers[0].password);
   const asesorLogin = await login(qaUsers[1].email, qaUsers[1].password);
   record("Auth", "Login admin QA", adminLogin.user.role === "admin");

@@ -332,10 +332,13 @@ async function downloadQuoteAttachment(req, res, next) {
 
 function csvEscape(value) {
   const text = value === undefined || value === null ? "" : String(value);
-  if (/[",\n\r]/.test(text)) {
-    return `"${text.replace(/"/g, '""')}"`;
+  // Antepone comilla simple si la celda empieza por = + - @ (o tab/CR):
+  // evita que Excel/Sheets la interprete como fórmula (CSV/Formula Injection).
+  const guarded = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  if (/[",\n\r]/.test(guarded)) {
+    return `"${guarded.replace(/"/g, '""')}"`;
   }
-  return text;
+  return guarded;
 }
 
 async function exportQuotes(req, res, next) {
