@@ -25,9 +25,9 @@ GET /users/assignees 🔐 admin+ — listado ligero de usuarios activos (para fi
 
 MétodoRutaAccesoDescripción
 GET/users🔐 superadminListar todos (sin passwordHash), orden createdAt desc
-POST/users🔐 superadminCrear { name, email, password, role }
+POST/users🔐 superadminCrear { name, email, password, role }. Contraseña: mínimo 8, mayúscula, minúscula, número y carácter especial.
 PUT/users/:id🔐 superadminEditar name, email, role (sin contraseña)
-PATCH/users/:id/password🔐 superadminCambiar contraseña { password }
+PATCH/users/:id/password🔐 superadminCambiar contraseña { password }, con los mismos requisitos de seguridad de creación.
 PATCH/users/:id/active🔐 superadminActivar/desactivar (sin DELETE)
 
 Cotizaciones — ✅ (Sprint 2) ⭐
@@ -35,16 +35,21 @@ Cotizaciones — ✅ (Sprint 2) ⭐
 | Método | Ruta                           | Acceso        | Descripción                                                               |
 | ------ | ------------------------------ | ------------- | ------------------------------------------------------------------------- |
 | POST   | /quotes                        | 🌐 rate limit | Crear solicitud + adjuntos + correo async                                 |
-| GET    | /quotes                        | 🔐 todos      | Listar con filtros, búsqueda y paginación `{ items, total, page, pages }` |
-| GET    | /quotes/stats                  | 🔐 todos      | Conteos por estado + total del mes                                        |
+| GET    | /quotes                        | 🔐 todos      | Listar con filtros, búsqueda y paginación `{ items, total, page, pages }`. Para asesor, el servidor fuerza `assignedTo = usuario actual`. |
+| GET    | /quotes/stats                  | 🔐 todos      | Conteos globales por estado + total del mes. Para asesor agrega `assignedToMe: { byStatus, monthTotal }`. |
 | GET    | /quotes/export                 | 🔐 admin+     | CSV UTF-8 BOM con filtros del listado                                     |
-| GET    | /quotes/:id                    | 🔐 todos      | Detalle populado (notas, historial, asignado)                             |
-| PATCH  | /quotes/:id/status             | 🔐 todos      | Cambiar estado + history                                                  |
+| GET    | /quotes/:id                    | 🔐 todos      | Detalle populado (notas, historial, asignado) + `validTransitions` e `isTerminal`. Asesor ajeno → 403. |
+| PATCH  | /quotes/:id/status             | 🔐 todos      | Body `{ status, comment }`; comentario 5–500. Valida flujo consecutivo y guarda history. Asesor ajeno → 403. |
 | POST   | /quotes/:id/notes              | 🔐 todos      | Nota interna (máx. 1000)                                                  |
 | PATCH  | /quotes/:id/assign             | 🔐 admin+     | Asignar responsable activo                                                |
-| GET    | /quotes/:id/attachments/:index | 🔐 todos      | Descarga segura del adjunto                                               |
+| GET    | /quotes/:id/attachments/:index | 🔐 todos      | Descarga segura del adjunto. Asesor ajeno → 403. |
+| GET    | /quotes/:id/attachments/:index/view | 🔐 todos | Entrega autenticada inline con MIME verificado para visor. Asesor ajeno → 403. |
 
 Sin DELETE: las solicitudes nunca se eliminan (ver 04-modelo-de-datos).
+
+**Flujo de estado (D-024):** `nueva → contactada → en_analisis → cotizacion_enviada → en_negociacion → aprobada`. Desde cualquier estado activo se permite además `rechazada` o `cerrada`. `aprobada` significa venta concretada; `cerrada` significa oportunidad cancelada/cerrada sin venta. `aprobada`, `rechazada` y `cerrada` son terminales. Una transición inválida responde 400. Las entradas históricas anteriores pueden no incluir `comment`.
+
+**Adjuntos (D-023):** `POST /quotes` acepta hasta 3 archivos de 5 MB (JPG/PNG/WEBP/PDF). Extensión, MIME declarado y magic bytes deben coincidir; las imágenes son decodificadas y re-codificadas antes de persistirse. Archivo discordante → 400 `El archivo no corresponde a su formato declarado`.
 
 Categorías — ✅ (Sprint 3)
 

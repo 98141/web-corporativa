@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Button from "../../components/common/Button/Button";
+import ConfirmModal from "../../components/ui/ConfirmModal/ConfirmModal";
 import Input from "../../components/common/Input/Input";
 import Textarea from "../../components/common/Textarea/Textarea";
 import Select from "../../components/common/Select/Select";
@@ -390,37 +391,15 @@ function ProcessPage() {
         </div>
       ) : null}
 
-      {confirmTarget ? (
-        <div className="catalog-admin__modal" role="dialog" aria-modal="true">
-          <div className="catalog-admin__modal-panel">
-            <h3>
-              {confirmTarget.active ? "Desactivar etapa" : "Activar etapa"}
-            </h3>
-            <p>
-              ¿Confirmas{" "}
-              {confirmTarget.active ? "desactivar" : "activar"} «
-              {confirmTarget.title}»?
-            </p>
-            <div className="catalog-admin__modal-actions">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setConfirmTarget(null)}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="button"
-                variant={confirmTarget.active ? "danger" : "primary"}
-                loading={saving}
-                onClick={confirmToggleActive}
-              >
-                Confirmar
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      <ConfirmModal
+        open={Boolean(confirmTarget)}
+        title={confirmTarget?.active ? "Desactivar etapa" : "Activar etapa"}
+        message={`¿Confirmas ${confirmTarget?.active ? "desactivar" : "activar"} «${confirmTarget?.title || ""}»?`}
+        variant={confirmTarget?.active ? "danger" : "normal"}
+        loading={saving}
+        onCancel={() => setConfirmTarget(null)}
+        onConfirm={confirmToggleActive}
+      />
     </section>
   );
 }

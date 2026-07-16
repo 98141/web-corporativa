@@ -4,7 +4,7 @@ const validate = require("../middlewares/validate");
 const nestMultipartBody = require("../middlewares/nestMultipartBody");
 const {
   quoteUpload,
-  verifyUploadedFiles,
+  sanitizeUploadedFiles,
   removeUploadedFiles,
 } = require("../middlewares/quoteUpload");
 const { auth, authorize } = require("../middlewares/auth");
@@ -28,6 +28,7 @@ const {
   addQuoteNote,
   assignQuote,
   downloadQuoteAttachment,
+  viewQuoteAttachment,
   exportQuotes,
 } = require("../controllers/quotes.controller");
 
@@ -54,18 +55,29 @@ const attachmentContext = {
 };
 
 function handleQuoteUpload(req, res, next) {
-  quoteUpload.array("attachments", 3)(req, res, (error) => {
+  quoteUpload.array("attachments", 3)(req, res, async (error) => {
     if (error) {
       const mapped = mapMulterError(error, attachmentContext);
       return fail(res, mapped.message, mapped.statusCode);
     }
 
-    if (req.files?.length && !verifyUploadedFiles(req.files)) {
+    try {
+      if (req.files?.length) {
+        await sanitizeUploadedFiles(req.files);
+        req.quoteAttachmentsPersisted = true;
+        res.on("finish", () => {
+          if (!req.quoteAttachmentsCommitted) {
+            removeUploadedFiles(req.files);
+          }
+        });
+      }
+    } catch (sanitizeError) {
       removeUploadedFiles(req.files);
       return fail(
         res,
-        "Uno de los archivos no coincide con el tipo declarado. Usa PDF, JPG, PNG o WEBP reales e intenta de nuevo.",
-        400
+        sanitizeError.message ||
+          "No se pudo verificar el archivo. Usa PDF, JPG, PNG o WEBP reales e intenta de nuevo.",
+        sanitizeError.statusCode || 400
       );
     }
 
@@ -94,6 +106,13 @@ router.get(
   exportQuotes
 );
 
+router.get(
+  "/:id/attachments/:index/view",
+  auth,
+  attachmentValidators,
+  validate,
+  viewQuoteAttachment
+);
 router.get(
   "/:id/attachments/:index",
   auth,

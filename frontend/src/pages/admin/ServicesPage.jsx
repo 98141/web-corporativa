@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Button from "../../components/common/Button/Button";
+import ConfirmModal from "../../components/ui/ConfirmModal/ConfirmModal";
 import Input from "../../components/common/Input/Input";
 import Textarea from "../../components/common/Textarea/Textarea";
 import ImageUploader from "../../components/admin/ImageUploader/ImageUploader";
@@ -475,61 +476,28 @@ function ServicesPage() {
         </div>
       ) : null}
 
-      {publishTarget ? (
-        <div className="catalog-admin__modal" role="dialog" aria-modal="true">
-          <div className="catalog-admin__modal-panel">
-            <h3>
-              {publishTarget.published ? "Despublicar servicio" : "Publicar servicio"}
-            </h3>
-            <p>
-              ¿Confirmas{" "}
-              {publishTarget.published ? "despublicar" : "publicar"}{" "}
-              <strong>{publishTarget.name}</strong>?
-            </p>
-            <div className="catalog-admin__modal-actions">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setPublishTarget(null)}
-              >
-                Cancelar
-              </Button>
-              <Button type="button" loading={saving} onClick={confirmPublish}>
-                Confirmar
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      <ConfirmModal
+        open={Boolean(publishTarget)}
+        title={
+          publishTarget?.published ? "Despublicar servicio" : "Publicar servicio"
+        }
+        message={`¿Confirmas ${publishTarget?.published ? "despublicar" : "publicar"} ${publishTarget?.name || ""}?`}
+        variant={publishTarget?.published ? "danger" : "normal"}
+        loading={saving}
+        onCancel={() => setPublishTarget(null)}
+        onConfirm={confirmPublish}
+      />
 
-      {deleteTarget ? (
-        <div className="catalog-admin__modal" role="dialog" aria-modal="true">
-          <div className="catalog-admin__modal-panel">
-            <h3>Eliminar servicio</h3>
-            <p>
-              El servicio se ocultará del sitio (borrado lógico). ¿Eliminar{" "}
-              <strong>{deleteTarget.name}</strong>?
-            </p>
-            <div className="catalog-admin__modal-actions">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setDeleteTarget(null)}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="button"
-                variant="danger"
-                loading={saving}
-                onClick={confirmDelete}
-              >
-                Eliminar
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Eliminar servicio"
+        message={`El servicio se ocultará del sitio (borrado lógico). ¿Eliminar ${deleteTarget?.name || ""}?`}
+        variant="danger"
+        confirmText="Sí, eliminar"
+        loading={saving}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </section>
   );
 }

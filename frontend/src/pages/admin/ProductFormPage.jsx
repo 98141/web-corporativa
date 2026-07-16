@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useBlocker, useNavigate, useParams } from "react-router-dom";
 import Button from "../../components/common/Button/Button";
+import ConfirmModal from "../../components/ui/ConfirmModal/ConfirmModal";
 import Card from "../../components/common/Card/Card";
 import Input from "../../components/common/Input/Input";
 import Select from "../../components/common/Select/Select";
@@ -676,29 +677,16 @@ function ProductFormPage() {
         </div>
       </div>
 
-      {leaveOpen ? (
-        <div
-          className="catalog-admin__modal product-form__leave-modal"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="catalog-admin__modal-panel">
-            <h3>Cambios sin guardar</h3>
-            <p>
-              Tienes cambios sin guardar. Si sales ahora, se perderán. ¿Deseas
-              continuar?
-            </p>
-            <div className="catalog-admin__modal-actions">
-              <Button type="button" variant="ghost" onClick={cancelLeave}>
-                Seguir editando
-              </Button>
-              <Button type="button" variant="danger" onClick={confirmLeave}>
-                Salir sin guardar
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      <ConfirmModal
+        open={leaveOpen}
+        title="Cambios sin guardar"
+        message="Tienes cambios sin guardar. Si sales ahora, se perderán."
+        variant="danger"
+        confirmText="Salir sin guardar"
+        cancelText="Seguir editando"
+        onCancel={cancelLeave}
+        onConfirm={confirmLeave}
+      />
     </section>
   );
 }

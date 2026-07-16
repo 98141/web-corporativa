@@ -9,6 +9,15 @@ const { sanitizeString, parseBoolean } = require("../utils/sanitize");
 const { sendQuoteNotification } = require("../services/mail.service");
 const { buildQuoteListFilter, parsePagination } = require("../utils/quoteFilters");
 const { UPLOAD_DIR } = require("../middlewares/quoteUpload");
+const {
+  getValidTransitions,
+  canTransition,
+  isTerminalStatus,
+} = require("../config/quoteFlow");
+const {
+  isAdvisor,
+  enforceQuoteAccess,
+} = require("../utils/quoteAccess");
 
 const FORMULA_LABELS = {
   propia: "propia",
@@ -28,6 +37,13 @@ const detailPopulate = [
   { path: "internalNotes.author", select: "name email" },
   { path: "history.changedBy", select: "name email" },
 ];
+
+function toQuoteDetailData(quote) {
+  const data = quote.toObject();
+  data.validTransitions = getValidTransitions(quote.status);
+  data.isTerminal = isTerminalStatus(quote.status);
+  return data;
+}
 
 async function createQuote(req, res, next) {
   try {
@@ -112,6 +128,7 @@ async function createQuote(req, res, next) {
         },
       ],
     });
+    req.quoteAttachmentsCommitted = true;
 
     sendQuoteNotification(quote, {
       categoryName: category.name,
@@ -143,6 +160,10 @@ async function createQuote(req, res, next) {
 async function listQuotes(req, res, next) {
   try {
     const filter = await buildQuoteListFilter(req.query);
+    if (isAdvisor(req.user)) {
+      // D-022: el servidor manda; el asesor no puede ampliar el filtro.
+      filter.assignedTo = req.user._id;
+    }
     const { page, limit, skip } = parsePagination(req.query);
 
     const [items, total] = await Promise.all([
@@ -177,13 +198,25 @@ async function getQuoteStats(req, res, next) {
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1);
 
-    const [byStatus, monthTotal] = await Promise.all([
+    const [byStatus, monthTotal, mineByStatus, mineMonthTotal] = await Promise.all([
       QuoteRequest.aggregate([
         { $group: { _id: "$status", count: { $sum: 1 } } },
       ]),
       QuoteRequest.countDocuments({
         createdAt: { $gte: monthStart, $lt: nextMonthStart },
       }),
+      isAdvisor(req.user)
+        ? QuoteRequest.aggregate([
+            { $match: { assignedTo: req.user._id } },
+            { $group: { _id: "$status", count: { $sum: 1 } } },
+          ])
+        : Promise.resolve([]),
+      isAdvisor(req.user)
+        ? QuoteRequest.countDocuments({
+            assignedTo: req.user._id,
+            createdAt: { $gte: monthStart, $lt: nextMonthStart },
+          })
+        : Promise.resolve(0),
     ]);
 
     const counts = QuoteRequest.STATUS_VALUES.reduce((acc, status) => {
@@ -197,11 +230,30 @@ async function getQuoteStats(req, res, next) {
       }
     });
 
+    const mineCounts = QuoteRequest.STATUS_VALUES.reduce((acc, status) => {
+      acc[status] = 0;
+      return acc;
+    }, {});
+
+    mineByStatus.forEach((row) => {
+      if (row._id) {
+        mineCounts[row._id] = row.count;
+      }
+    });
+
     return success(
       res,
       {
         byStatus: counts,
         monthTotal,
+        ...(isAdvisor(req.user)
+          ? {
+              assignedToMe: {
+                byStatus: mineCounts,
+                monthTotal: mineMonthTotal,
+              },
+            }
+          : {}),
       },
       "Estadísticas de solicitudes obtenidas"
     );
@@ -218,7 +270,15 @@ async function getQuoteById(req, res, next) {
       return fail(res, "Solicitud no encontrada", 404);
     }
 
-    return success(res, quote, "Solicitud obtenida correctamente");
+    if (!enforceQuoteAccess(req, res, quote)) {
+      return undefined;
+    }
+
+    return success(
+      res,
+      toQuoteDetailData(quote),
+      "Solicitud obtenida correctamente"
+    );
   } catch (error) {
     return next(error);
   }
@@ -232,17 +292,34 @@ async function updateQuoteStatus(req, res, next) {
       return fail(res, "Solicitud no encontrada", 404);
     }
 
+    if (!enforceQuoteAccess(req, res, quote)) {
+      return undefined;
+    }
+
+    if (!canTransition(quote.status, req.body.status)) {
+      return fail(
+        res,
+        `No se puede pasar de ${quote.status} a ${req.body.status}. El flujo es consecutivo.`,
+        400
+      );
+    }
+
     quote.status = req.body.status;
     quote.history.push({
       status: req.body.status,
       changedBy: req.user._id,
       date: new Date(),
+      comment: sanitizeString(req.body.comment, { maxLength: 500 }),
     });
 
     await quote.save();
     await quote.populate(detailPopulate);
 
-    return success(res, quote, "Estado actualizado correctamente");
+    return success(
+      res,
+      toQuoteDetailData(quote),
+      "Estado actualizado correctamente"
+    );
   } catch (error) {
     return next(error);
   }
@@ -256,6 +333,10 @@ async function addQuoteNote(req, res, next) {
       return fail(res, "Solicitud no encontrada", 404);
     }
 
+    if (!enforceQuoteAccess(req, res, quote)) {
+      return undefined;
+    }
+
     quote.internalNotes.push({
       text: sanitizeString(req.body.text, { maxLength: 1000 }),
       author: req.user._id,
@@ -265,7 +346,12 @@ async function addQuoteNote(req, res, next) {
     await quote.save();
     await quote.populate(detailPopulate);
 
-    return success(res, quote, "Nota agregada correctamente", 201);
+    return success(
+      res,
+      toQuoteDetailData(quote),
+      "Nota agregada correctamente",
+      201
+    );
   } catch (error) {
     return next(error);
   }
@@ -289,13 +375,36 @@ async function assignQuote(req, res, next) {
     await quote.save();
     await quote.populate(detailPopulate);
 
-    return success(res, quote, "Solicitud asignada correctamente");
+    return success(
+      res,
+      toQuoteDetailData(quote),
+      "Solicitud asignada correctamente"
+    );
   } catch (error) {
     return next(error);
   }
 }
 
-async function downloadQuoteAttachment(req, res, next) {
+function getAttachmentFile(quote, index) {
+  const attachment = quote.project.attachments?.[index];
+  if (!attachment) {
+    return null;
+  }
+
+  const uploadsRoot = path.resolve(UPLOAD_DIR);
+  const resolvedPath = path.resolve(uploadsRoot, attachment.path || "");
+
+  if (
+    resolvedPath !== uploadsRoot &&
+    !resolvedPath.startsWith(`${uploadsRoot}${path.sep}`)
+  ) {
+    return { error: "Ruta de adjunto no permitida" };
+  }
+
+  return { attachment, resolvedPath };
+}
+
+async function sendQuoteAttachment(req, res, next, { inline = false } = {}) {
   try {
     const quote = await QuoteRequest.findById(req.params.id);
 
@@ -303,31 +412,48 @@ async function downloadQuoteAttachment(req, res, next) {
       return fail(res, "Solicitud no encontrada", 404);
     }
 
-    const index = Number.parseInt(req.params.index, 10);
-    const attachment = quote.project.attachments?.[index];
+    if (!enforceQuoteAccess(req, res, quote)) {
+      return undefined;
+    }
 
-    if (!attachment) {
+    const index = Number.parseInt(req.params.index, 10);
+    const file = getAttachmentFile(quote, index);
+    if (!file) {
       return fail(res, "Adjunto no encontrado", 404);
     }
-
-    const uploadsRoot = path.resolve(UPLOAD_DIR);
-    const resolvedPath = path.resolve(uploadsRoot, attachment.path || "");
-
-    if (
-      resolvedPath !== uploadsRoot &&
-      !resolvedPath.startsWith(`${uploadsRoot}${path.sep}`)
-    ) {
-      return fail(res, "Ruta de adjunto no permitida", 400);
+    if (file.error) {
+      return fail(res, file.error, 400);
     }
 
+    const { attachment, resolvedPath } = file;
     if (!fs.existsSync(resolvedPath)) {
       return fail(res, "El archivo adjunto no está disponible", 404);
+    }
+
+    if (inline) {
+      const safeFilename = path
+        .basename(attachment.filename || resolvedPath)
+        .replace(/["\r\n]/g, "_");
+      res.setHeader("Content-Type", attachment.mimetype || "application/octet-stream");
+      res.setHeader(
+        "Content-Disposition",
+        `inline; filename="${safeFilename}"`
+      );
+      return res.sendFile(resolvedPath);
     }
 
     return res.download(resolvedPath, attachment.filename || path.basename(resolvedPath));
   } catch (error) {
     return next(error);
   }
+}
+
+async function downloadQuoteAttachment(req, res, next) {
+  return sendQuoteAttachment(req, res, next);
+}
+
+async function viewQuoteAttachment(req, res, next) {
+  return sendQuoteAttachment(req, res, next, { inline: true });
 }
 
 function csvEscape(value) {
@@ -403,5 +529,6 @@ module.exports = {
   addQuoteNote,
   assignQuote,
   downloadQuoteAttachment,
+  viewQuoteAttachment,
   exportQuotes,
 };

@@ -22,6 +22,10 @@ const updateStatusValidators = [
   body("status")
     .isIn(QuoteRequest.STATUS_VALUES)
     .withMessage("El estado no es válido"),
+  body("comment")
+    .trim()
+    .isLength({ min: 5, max: 500 })
+    .withMessage("El comentario debe tener entre 5 y 500 caracteres"),
 ];
 
 const addNoteValidators = [

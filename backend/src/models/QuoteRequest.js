@@ -92,6 +92,11 @@ const quoteRequestSchema = new mongoose.Schema(
         status: String,
         changedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
         date: Date,
+        comment: {
+          type: String,
+          trim: true,
+          maxlength: [500, "El comentario no puede superar 500 caracteres"],
+        },
       },
     ],
   },
@@ -100,6 +105,8 @@ const quoteRequestSchema = new mongoose.Schema(
 
 quoteRequestSchema.index({ status: 1, createdAt: -1 });
 quoteRequestSchema.index({ createdAt: -1 });
+quoteRequestSchema.index({ assignedTo: 1, createdAt: -1 });
+quoteRequestSchema.index({ assignedTo: 1, status: 1, createdAt: -1 });
 quoteRequestSchema.index({ "contact.name": "text", "contact.company": "text" });
 
 quoteRequestSchema.statics.STATUS_VALUES = STATUS_VALUES;

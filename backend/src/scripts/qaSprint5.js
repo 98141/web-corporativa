@@ -201,6 +201,13 @@ async function main() {
       : quoteRes.payload?.message || `status=${quoteRes.status}`
   );
 
+  if (quoteId) {
+    await req("PATCH", `/quotes/${quoteId}/assign`, {
+      token: adminLogin.token,
+      body: { userId: asesorLogin.user._id },
+    });
+  }
+
   const listAsesor = await req("GET", "/quotes?page=1&limit=10", {
     token: asesorLogin.token,
   });
@@ -218,7 +225,10 @@ async function main() {
 
   const statusRes = await req("PATCH", `/quotes/${quoteId}/status`, {
     token: asesorLogin.token,
-    body: { status: "contactada" },
+    body: {
+      status: "contactada",
+      comment: "Contacto inicial realizado durante la prueba QA",
+    },
   });
   record(
     "Flujo",

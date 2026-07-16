@@ -4,8 +4,10 @@ const User = require("../models/User");
 const passwordRules = body("password")
   .isLength({ min: 8 })
   .withMessage("La contraseña debe tener al menos 8 caracteres")
-  .matches(/^(?=.*[A-Za-z])(?=.*\d).+$/)
-  .withMessage("La contraseña debe incluir letras y números");
+  .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).+$/)
+  .withMessage(
+    "La contraseña debe incluir mayúscula, minúscula, número y carácter especial"
+  );
 
 const createUserValidators = [
   body("name").trim().notEmpty().withMessage("El nombre es obligatorio"),

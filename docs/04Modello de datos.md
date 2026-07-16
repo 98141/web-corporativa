@@ -108,10 +108,12 @@ js{
   },
   internalNotes: [{ text: String, author: { type: ObjectId, ref: 'User' }, date: Date }],
   assignedTo:    { type: ObjectId, ref: 'User' },
-  history:       [{ status: String, changedBy: { type: ObjectId, ref: 'User' }, date: Date }]
+  history:       [{ status: String, changedBy: { type: ObjectId, ref: 'User' }, date: Date, comment: String }]
 }
 
 Las solicitudes nunca se eliminan (historial comercial).
+Estados terminales: `aprobada` = venta concretada; `rechazada` = propuesta
+rechazada; `cerrada` = oportunidad cancelada o cerrada sin venta.
 
 ProcessStep — ✅ (Sprint 4)
 

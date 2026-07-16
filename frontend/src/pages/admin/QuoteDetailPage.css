@@ -102,6 +102,48 @@
   font-size: var(--text-sm);
 }
 
+.quote-detail__attachment-thumb {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-secondary);
+  text-align: left;
+}
+
+.quote-detail__attachment-thumb img {
+  width: 4rem;
+  height: 3rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.quote-detail__attachment-file {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem var(--space-xs);
+  min-width: 0;
+}
+
+.quote-detail__attachment-file small {
+  grid-column: 2;
+  color: var(--color-warning);
+  font-size: var(--text-xs);
+}
+
+.quote-detail__terminal {
+  margin: 0;
+  padding: var(--space-xs);
+  border-radius: var(--radius-sm);
+  background: var(--color-light);
+  color: var(--color-gray);
+  font-size: var(--text-sm);
+}
+
 .quote-detail__timeline li,
 .quote-detail__notes li {
   padding: 0.65rem 0.75rem;
@@ -122,6 +164,13 @@
 .quote-detail__notes-empty {
   color: var(--color-gray);
   font-size: var(--text-xs);
+}
+
+.quote-detail__timeline li > p {
+  margin: var(--space-xs) 0 0;
+  color: var(--color-dark);
+  font-size: var(--text-sm);
+  line-height: 1.45;
 }
 
 @media (max-width: 980px) {

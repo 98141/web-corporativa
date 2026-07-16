@@ -27,6 +27,7 @@ function QuotesPage({ onStatsChange }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const canManageAssignees = hasRole("admin", "superadmin");
+  const isAdvisor = hasRole("asesor");
 
   const [stats, setStats] = useState(null);
   const [assignees, setAssignees] = useState([]);
@@ -164,13 +165,19 @@ function QuotesPage({ onStatsChange }) {
       <header className="quotes-page__header">
         <div>
           <h2>Solicitudes</h2>
-          <p>Bandeja de cotizaciones del panel comercial.</p>
+          <p>
+            {isAdvisor
+              ? "Estás viendo las solicitudes asignadas a ti."
+              : "Bandeja de cotizaciones del panel comercial."}
+          </p>
         </div>
       </header>
 
       <div className="quotes-page__stats">
         {QUOTE_STATUSES.map((status) => {
-          const count = stats?.byStatus?.[status] || 0;
+          const count = isAdvisor
+            ? stats?.assignedToMe?.byStatus?.[status] || 0
+            : stats?.byStatus?.[status] || 0;
           const active = filters.status === status;
           return (
             <button

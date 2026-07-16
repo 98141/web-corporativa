@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../../components/common/Button/Button";
+import ConfirmModal from "../../components/ui/ConfirmModal/ConfirmModal";
 import Input from "../../components/common/Input/Input";
 import Select from "../../components/common/Select/Select";
 import { useToast } from "../../context/ToastContext";
@@ -407,34 +408,16 @@ function ProductsPage() {
         )}
       </div>
 
-      {deleteTarget ? (
-        <div className="catalog-admin__modal" role="dialog" aria-modal="true">
-          <div className="catalog-admin__modal-panel">
-            <h3>Eliminar producto</h3>
-            <p>
-              El producto se ocultará del sitio (borrado lógico). ¿Eliminar{" "}
-              <strong>{deleteTarget.name}</strong>?
-            </p>
-            <div className="catalog-admin__modal-actions">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setDeleteTarget(null)}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="button"
-                variant="danger"
-                loading={saving}
-                onClick={confirmDelete}
-              >
-                Eliminar
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Eliminar producto"
+        message={`El producto se ocultará del sitio (borrado lógico). ¿Eliminar ${deleteTarget?.name || ""}?`}
+        variant="danger"
+        confirmText="Sí, eliminar"
+        loading={saving}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </section>
   );
 }

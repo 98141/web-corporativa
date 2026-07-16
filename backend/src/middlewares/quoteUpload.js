@@ -2,6 +2,8 @@ const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
 const multer = require("multer");
+const sharp = require("sharp");
+const { scanBuffer } = require("../services/scan.service");
 
 const UPLOAD_DIR = path.join(__dirname, "../../uploads/quotes");
 
@@ -17,21 +19,7 @@ function ensureUploadDir() {
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 }
 
-const storage = multer.diskStorage({
-  destination(_req, _file, cb) {
-    try {
-      ensureUploadDir();
-      cb(null, UPLOAD_DIR);
-    } catch (error) {
-      cb(error);
-    }
-  },
-  filename(_req, file, cb) {
-    const extension = path.extname(file.originalname || "").toLowerCase();
-    const randomName = `${crypto.randomBytes(16).toString("hex")}${extension}`;
-    cb(null, randomName);
-  },
-});
+const storage = multer.memoryStorage();
 
 function fileFilter(_req, file, cb) {
   const extension = path.extname(file.originalname || "").toLowerCase();
@@ -64,49 +52,116 @@ quoteUpload.uploadKind = "attachment";
 quoteUpload.maxFileSizeMb = 5;
 quoteUpload.maxFiles = 3;
 
-// La extensión y el mimetype ya validados en fileFilter son metadata que
-// declara el cliente; esta comprobación lee los primeros bytes reales del
-// archivo en disco para confirmar que el contenido coincide con lo declarado.
-const SIGNATURES = [
-  { extensions: [".pdf"], check: (buffer) => buffer.toString("latin1", 0, 4) === "%PDF" },
-  {
-    extensions: [".jpg", ".jpeg"],
-    check: (buffer) => buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff,
-  },
-  {
-    extensions: [".png"],
-    check: (buffer) =>
-      buffer
-        .subarray(0, 8)
-        .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
-  },
-  {
-    extensions: [".webp"],
-    check: (buffer) =>
-      buffer.toString("latin1", 0, 4) === "RIFF" && buffer.toString("latin1", 8, 12) === "WEBP",
-  },
-];
+const DETECTED_TYPES = {
+  jpg: { extensions: [".jpg", ".jpeg"], mimetypes: ["image/jpeg"] },
+  png: { extensions: [".png"], mimetypes: ["image/png"] },
+  webp: { extensions: [".webp"], mimetypes: ["image/webp"] },
+  pdf: { extensions: [".pdf"], mimetypes: ["application/pdf"] },
+};
 
-function matchesSignature(extension, buffer) {
-  const rule = SIGNATURES.find((item) => item.extensions.includes(extension));
-  return Boolean(rule && rule.check(buffer));
+async function detectFileType(buffer) {
+  const { fileTypeFromBuffer } = await import("file-type");
+  return fileTypeFromBuffer(buffer);
 }
 
-function verifyUploadedFiles(files = []) {
-  return files.every((file) => {
-    const extension = path.extname(file.originalname || "").toLowerCase();
-    const fd = fs.openSync(file.path, "r");
-    const buffer = Buffer.alloc(12);
-    fs.readSync(fd, buffer, 0, 12, 0);
-    fs.closeSync(fd);
+function matchesDeclaredType(file, detected) {
+  const rule = DETECTED_TYPES[detected?.ext];
+  if (!rule) {
+    return false;
+  }
 
-    return matchesSignature(extension, buffer);
-  });
+  const extension = path.extname(file.originalname || "").toLowerCase();
+  const mimetype = String(file.mimetype || "").toLowerCase();
+  return (
+    rule.extensions.includes(extension) &&
+    rule.mimetypes.includes(mimetype) &&
+    detected.mime === rule.mimetypes[0]
+  );
+}
+
+async function sanitizeImage(buffer, ext) {
+  const pipeline = sharp(buffer, { failOn: "error" }).rotate();
+
+  if (ext === "jpg") {
+    return pipeline.jpeg({ quality: 90 }).toBuffer();
+  }
+  if (ext === "png") {
+    return pipeline.png().toBuffer();
+  }
+  return pipeline.webp({ quality: 90 }).toBuffer();
+}
+
+/**
+ * Valida magic bytes con file-type, escanea (opcional), re-codifica imágenes
+ * y recién entonces persiste los adjuntos en uploads/quotes.
+ */
+async function sanitizeUploadedFiles(files = []) {
+  ensureUploadDir();
+  const persisted = [];
+
+  try {
+    for (const file of files) {
+      const detected = await detectFileType(file.buffer);
+      if (!matchesDeclaredType(file, detected)) {
+        const error = new Error(
+          "El archivo no corresponde a su formato declarado. Usa un JPG, PNG, WEBP o PDF real e intenta de nuevo."
+        );
+        error.statusCode = 400;
+        throw error;
+      }
+
+      let scanResult;
+      try {
+        scanResult = await scanBuffer(file.buffer);
+      } catch (scanError) {
+        const error = new Error(
+          "No fue posible verificar el archivo con el antivirus. Intenta de nuevo en unos minutos."
+        );
+        error.statusCode = 503;
+        error.cause = scanError;
+        throw error;
+      }
+
+      if (!scanResult.clean) {
+        const error = new Error("El archivo fue rechazado por seguridad");
+        error.statusCode = 400;
+        throw error;
+      }
+
+      const outputBuffer =
+        detected.ext === "pdf"
+          ? file.buffer
+          : await sanitizeImage(file.buffer, detected.ext);
+      const extension = detected.ext === "jpg" ? ".jpg" : `.${detected.ext}`;
+      const filename = `${crypto.randomBytes(16).toString("hex")}${extension}`;
+      const outputPath = path.join(UPLOAD_DIR, filename);
+
+      await fs.promises.writeFile(outputPath, outputBuffer);
+      persisted.push(outputPath);
+
+      file.filename = filename;
+      file.path = filename;
+      file.mimetype = detected.mime;
+      file.size = outputBuffer.length;
+      delete file.buffer;
+    }
+
+    return files;
+  } catch (error) {
+    persisted.forEach((filePath) => fs.unlink(filePath, () => {}));
+    throw error;
+  }
 }
 
 function removeUploadedFiles(files = []) {
   files.forEach((file) => {
-    fs.unlink(file.path, () => {});
+    if (!file.path) {
+      return;
+    }
+    const filePath = path.isAbsolute(file.path)
+      ? file.path
+      : path.join(UPLOAD_DIR, file.path);
+    fs.unlink(filePath, () => {});
   });
 }
 
@@ -115,6 +170,6 @@ module.exports = {
   UPLOAD_DIR,
   ALLOWED_EXTENSIONS,
   ALLOWED_MIMETYPES,
-  verifyUploadedFiles,
+  sanitizeUploadedFiles,
   removeUploadedFiles,
 };

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Button from "../../components/common/Button/Button";
+import ConfirmModal from "../../components/ui/ConfirmModal/ConfirmModal";
+import PasswordField from "../../components/ui/PasswordField/PasswordField";
 import Input from "../../components/common/Input/Input";
 import { useAuth, ROLE_LABELS } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
@@ -11,6 +13,7 @@ import {
   updateUserRequest,
 } from "../../services/users.service";
 import { getErrorFields } from "../../utils/formErrors";
+import { isStrongPassword } from "../../utils/passwordRules";
 import "./UsersPage.css";
 
 const EMPTY_FORM = {
@@ -21,7 +24,8 @@ const EMPTY_FORM = {
 };
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+const PASSWORD_ERROR =
+  "La contraseña debe cumplir todos los requisitos indicados";
 
 function formatLastLogin(value) {
   if (!value) {
@@ -106,6 +110,9 @@ function UsersPage() {
   function handleChange(event) {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
+    if (formErrors[name]) {
+      setFormErrors((current) => ({ ...current, [name]: "" }));
+    }
   }
 
   function validateForm() {
@@ -120,9 +127,8 @@ function UsersPage() {
       errors.email = "El correo no es válido";
     }
 
-    if (!editingUser && !PASSWORD_REGEX.test(form.password)) {
-      errors.password =
-        "La contraseña debe tener al menos 8 caracteres e incluir letras y números";
+    if (!editingUser && !isStrongPassword(form.password)) {
+      errors.password = PASSWORD_ERROR;
     }
 
     if (!["superadmin", "admin", "asesor"].includes(form.role)) {
@@ -179,10 +185,8 @@ function UsersPage() {
   async function handlePasswordSubmit(event) {
     event.preventDefault();
 
-    if (!PASSWORD_REGEX.test(newPassword)) {
-      setPasswordError(
-        "La contraseña debe tener al menos 8 caracteres e incluir letras y números"
-      );
+    if (!isStrongPassword(newPassword)) {
+      setPasswordError(PASSWORD_ERROR);
       return;
     }
 
@@ -354,10 +358,9 @@ function UsersPage() {
             />
 
             {!editingUser ? (
-              <Input
+              <PasswordField
                 label="Contraseña"
                 name="password"
-                type="password"
                 value={form.password}
                 onChange={handleChange}
                 error={formErrors.password}
@@ -412,12 +415,14 @@ function UsersPage() {
             <p>
               Usuario: <strong>{passwordTarget.name}</strong>
             </p>
-            <Input
+            <PasswordField
               label="Nueva contraseña"
               name="newPassword"
-              type="password"
               value={newPassword}
-              onChange={(event) => setNewPassword(event.target.value)}
+              onChange={(event) => {
+                setNewPassword(event.target.value);
+                if (passwordError) setPasswordError("");
+              }}
               error={passwordError}
               required
             />
@@ -441,31 +446,15 @@ function UsersPage() {
         </div>
       ) : null}
 
-      {confirmTarget ? (
-        <div className="users-page__modal" role="dialog" aria-modal="true">
-          <div className="users-page__modal-panel">
-            <h3>{confirmTarget.active ? "Desactivar usuario" : "Activar usuario"}</h3>
-            <p>
-              ¿Confirmas que deseas{" "}
-              {confirmTarget.active ? "desactivar" : "activar"} a{" "}
-              <strong>{confirmTarget.name}</strong>?
-            </p>
-            <div className="users-page__modal-actions">
-              <Button type="button" variant="ghost" onClick={() => setConfirmTarget(null)}>
-                Cancelar
-              </Button>
-              <Button
-                type="button"
-                variant={confirmTarget.active ? "danger" : "primary"}
-                loading={saving}
-                onClick={confirmToggleActive}
-              >
-                Confirmar
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      <ConfirmModal
+        open={Boolean(confirmTarget)}
+        title={confirmTarget?.active ? "Desactivar usuario" : "Activar usuario"}
+        message={`¿Confirmas que deseas ${confirmTarget?.active ? "desactivar" : "activar"} a ${confirmTarget?.name || ""}?`}
+        variant={confirmTarget?.active ? "danger" : "normal"}
+        loading={saving}
+        onCancel={() => setConfirmTarget(null)}
+        onConfirm={confirmToggleActive}
+      />
     </section>
   );
 }

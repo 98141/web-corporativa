@@ -17,7 +17,7 @@ export const QUOTE_STATUS_LABELS = {
   en_negociacion: "En negociación",
   aprobada: "Aprobada",
   rechazada: "Rechazada",
-  cerrada: "Cerrada",
+  cerrada: "Cerrada / cancelada",
 };
 
 export const FORMULA_LABELS = {

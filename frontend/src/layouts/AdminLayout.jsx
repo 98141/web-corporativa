@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "../components/layout/Sidebar/Sidebar";
 import Button from "../components/common/Button/Button";
+import ConfirmModal from "../components/ui/ConfirmModal/ConfirmModal";
 import { useAuth } from "../context/AuthContext";
 import { getQuoteStatsRequest } from "../services/quotes.service";
 import "./AdminLayout.css";
@@ -15,11 +16,16 @@ function AdminLayout() {
   const refreshStats = useCallback(async () => {
     try {
       const response = await getQuoteStatsRequest({ skipLoading: true });
-      setNewQuotesCount(response.data?.byStatus?.nueva || 0);
+      const isAdvisor = user?.role === "asesor";
+      setNewQuotesCount(
+        isAdvisor
+          ? response.data?.assignedToMe?.byStatus?.nueva || 0
+          : response.data?.byStatus?.nueva || 0
+      );
     } catch {
       // no bloquear el panel
     }
-  }, []);
+  }, [user?.role]);
 
   useEffect(() => {
     refreshStats();
@@ -74,28 +80,17 @@ function AdminLayout() {
         </main>
       </div>
 
-      {confirmLogout ? (
-        <div className="admin-shell__modal" role="dialog" aria-modal="true">
-          <div className="admin-shell__modal-panel">
-            <h2>Cerrar sesión</h2>
-            <p>¿Seguro que deseas cerrar la sesión actual?</p>
-            <div className="admin-shell__modal-actions">
-              <Button variant="ghost" onClick={() => setConfirmLogout(false)}>
-                Cancelar
-              </Button>
-              <Button
-                variant="primary"
-                onClick={() => {
-                  setConfirmLogout(false);
-                  logout({ notify: true });
-                }}
-              >
-                Cerrar sesión
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      <ConfirmModal
+        open={confirmLogout}
+        title="Cerrar sesión"
+        message="¿Seguro que deseas cerrar la sesión actual?"
+        confirmText="Cerrar sesión"
+        onCancel={() => setConfirmLogout(false)}
+        onConfirm={() => {
+          setConfirmLogout(false);
+          logout({ notify: true });
+        }}
+      />
     </div>
   );
 }

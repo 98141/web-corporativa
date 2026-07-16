@@ -3,6 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import Button from "../../components/common/Button/Button";
 import Select from "../../components/common/Select/Select";
 import Textarea from "../../components/common/Textarea/Textarea";
+import ConfirmModal from "../../components/ui/ConfirmModal/ConfirmModal";
+import AttachmentViewer from "../../components/ui/AttachmentViewer/AttachmentViewer";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { getErrorMessage } from "../../services/api";
@@ -12,15 +14,19 @@ import {
   downloadQuoteAttachmentRequest,
   getQuoteByIdRequest,
   updateQuoteStatusRequest,
+  viewQuoteAttachmentRequest,
 } from "../../services/quotes.service";
 import { listAssigneesRequest } from "../../services/users.service";
 import {
   FORMULA_LABELS,
   QUOTE_STATUS_LABELS,
-  QUOTE_STATUSES,
   formatQuoteDate,
   getStatusBadgeClass,
 } from "../../utils/quoteLabels";
+import {
+  getQuoteTransitions,
+  isTerminalQuoteStatus,
+} from "../../config/quoteFlow";
 import "./QuoteDetailPage.css";
 
 function QuoteDetailPage({ onStatsChange }) {
@@ -31,10 +37,16 @@ function QuoteDetailPage({ onStatsChange }) {
 
   const [quote, setQuote] = useState(null);
   const [status, setStatus] = useState("");
+  const [statusComment, setStatusComment] = useState("");
+  const [statusError, setStatusError] = useState("");
+  const [confirmTerminal, setConfirmTerminal] = useState(false);
+  const [attachmentUrls, setAttachmentUrls] = useState({});
+  const [viewerIndex, setViewerIndex] = useState(null);
   const [assigneeId, setAssigneeId] = useState("");
   const [assignees, setAssignees] = useState([]);
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
+  const attachments = quote?.project?.attachments;
 
   useEffect(() => {
     let cancelled = false;
@@ -44,7 +56,7 @@ function QuoteDetailPage({ onStatsChange }) {
         const response = await getQuoteByIdRequest(id);
         if (!cancelled) {
           setQuote(response.data);
-          setStatus(response.data.status);
+          setStatus("");
           setAssigneeId(response.data.assignedTo?._id || "");
         }
       } catch (error) {
@@ -59,6 +71,44 @@ function QuoteDetailPage({ onStatsChange }) {
       cancelled = true;
     };
   }, [id, showError]);
+
+  useEffect(() => {
+    if (!quote?._id) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    const createdUrls = [];
+
+    async function loadImagePreviews() {
+      const images = (attachments || [])
+        .map((file, index) => ({ file, index }))
+        .filter(({ file }) => /^image\/(jpeg|png|webp)$/i.test(file.mimetype || ""));
+
+      const entries = await Promise.all(
+        images.map(async ({ index }) => {
+          try {
+            const blob = await viewQuoteAttachmentRequest(quote._id, index);
+            const url = window.URL.createObjectURL(blob);
+            createdUrls.push(url);
+            return [index, url];
+          } catch {
+            return [index, ""];
+          }
+        })
+      );
+
+      if (!cancelled) {
+        setAttachmentUrls(Object.fromEntries(entries));
+      }
+    }
+
+    loadImagePreviews();
+    return () => {
+      cancelled = true;
+      createdUrls.forEach((url) => window.URL.revokeObjectURL(url));
+    };
+  }, [quote?._id, attachments]);
 
   useEffect(() => {
     if (!canAssign) return undefined;
@@ -89,24 +139,19 @@ function QuoteDetailPage({ onStatsChange }) {
     }
   }
 
-  async function handleStatusUpdate() {
-    if (!quote) return;
-
-    if (
-      (status === "rechazada" || status === "cerrada") &&
-      status !== quote.status
-    ) {
-      const ok = window.confirm(
-        `¿Confirmas cambiar el estado a "${QUOTE_STATUS_LABELS[status]}"?`
-      );
-      if (!ok) return;
-    }
-
+  async function performStatusUpdate() {
     setSaving(true);
     try {
-      const response = await updateQuoteStatusRequest(quote._id, status);
+      const response = await updateQuoteStatusRequest(
+        quote._id,
+        status,
+        statusComment.trim()
+      );
       setQuote(response.data);
-      setStatus(response.data.status);
+      setStatus("");
+      setStatusComment("");
+      setStatusError("");
+      setConfirmTerminal(false);
       showSuccess("Guardado correctamente");
       await refreshStats();
     } catch (error) {
@@ -114,6 +159,26 @@ function QuoteDetailPage({ onStatsChange }) {
     } finally {
       setSaving(false);
     }
+  }
+
+  function handleStatusUpdate() {
+    if (!quote || !status) {
+      return;
+    }
+
+    const comment = statusComment.trim();
+    if (comment.length < 5) {
+      setStatusError("Escribe un comentario de al menos 5 caracteres");
+      return;
+    }
+    setStatusError("");
+
+    if (isTerminalQuoteStatus(status)) {
+      setConfirmTerminal(true);
+      return;
+    }
+
+    performStatusUpdate();
   }
 
   async function handleAssign() {
@@ -153,6 +218,11 @@ function QuoteDetailPage({ onStatsChange }) {
       </section>
     );
   }
+
+  const validTransitions = getQuoteTransitions(quote);
+  const terminal = quote.isTerminal || isTerminalQuoteStatus(quote.status);
+  const viewerFile =
+    viewerIndex === null ? null : quote.project.attachments?.[viewerIndex];
 
   return (
     <section className="quote-detail">
@@ -263,9 +333,32 @@ function QuoteDetailPage({ onStatsChange }) {
               <h4>Adjuntos</h4>
               {quote.project.attachments?.length ? (
                 <ul>
-                  {quote.project.attachments.map((file, index) => (
+                  {quote.project.attachments.map((file, index) => {
+                    const isImage = /^image\/(jpeg|png|webp)$/i.test(
+                      file.mimetype || ""
+                    );
+                    const isPdf = file.mimetype === "application/pdf";
+                    return (
                     <li key={`${file.path}-${index}`}>
-                      <span>{file.filename}</span>
+                      {isImage && attachmentUrls[index] ? (
+                        <button
+                          type="button"
+                          className="quote-detail__attachment-thumb"
+                          onClick={() => setViewerIndex(index)}
+                          aria-label={`Ver ${file.filename}`}
+                        >
+                          <img src={attachmentUrls[index]} alt="" />
+                          <span>{file.filename}</span>
+                        </button>
+                      ) : (
+                        <span className="quote-detail__attachment-file">
+                          <span aria-hidden="true">{isPdf ? "📄" : "📎"}</span>
+                          <span>{file.filename}</span>
+                          {isPdf ? (
+                            <small>Archivo externo: ábrelo con precaución</small>
+                          ) : null}
+                        </span>
+                      )}
                       <Button
                         size="sm"
                         variant="ghost"
@@ -284,7 +377,8 @@ function QuoteDetailPage({ onStatsChange }) {
                         Descargar
                       </Button>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               ) : (
                 <p>Sin adjuntos</p>
@@ -296,26 +390,48 @@ function QuoteDetailPage({ onStatsChange }) {
         <aside className="quote-detail__side">
           <article className="quote-detail__card">
             <h3>Estado</h3>
-            <Select
-              label="Nuevo estado"
-              name="status"
-              value={status}
-              onChange={(event) => setStatus(event.target.value)}
-            >
-              {QUOTE_STATUSES.map((item) => (
-                <option key={item} value={item}>
-                  {QUOTE_STATUS_LABELS[item]}
-                </option>
-              ))}
-            </Select>
-            <Button
-              type="button"
-              loading={saving}
-              onClick={handleStatusUpdate}
-              disabled={status === quote.status}
-            >
-              Actualizar estado
-            </Button>
+            {terminal ? (
+              <p className="quote-detail__terminal">
+                {quote.status === "aprobada"
+                  ? "Venta aprobada: el proceso comercial quedó finalizado."
+                  : "Estado terminal: no admite más cambios."}
+              </p>
+            ) : (
+              <>
+                <Select
+                  label="Nuevo estado"
+                  name="status"
+                  value={status}
+                  onChange={(event) => setStatus(event.target.value)}
+                >
+                  <option value="">Selecciona una transición</option>
+                  {validTransitions.map((item) => (
+                    <option key={item} value={item}>
+                      {QUOTE_STATUS_LABELS[item]}
+                    </option>
+                  ))}
+                </Select>
+                <Textarea
+                  label="Comentario del cambio"
+                  name="statusComment"
+                  value={statusComment}
+                  maxLength={500}
+                  error={statusError}
+                  onChange={(event) => {
+                    setStatusComment(event.target.value);
+                    if (statusError) setStatusError("");
+                  }}
+                />
+                <Button
+                  type="button"
+                  loading={saving}
+                  onClick={handleStatusUpdate}
+                  disabled={!status}
+                >
+                  Actualizar estado
+                </Button>
+              </>
+            )}
           </article>
 
           {canAssign ? (
@@ -355,6 +471,7 @@ function QuoteDetailPage({ onStatsChange }) {
                   <span>
                     {entry.changedBy?.name || "Sistema"} · {formatQuoteDate(entry.date)}
                   </span>
+                  {entry.comment ? <p>{entry.comment}</p> : null}
                 </li>
               ))}
             </ul>
@@ -392,6 +509,45 @@ function QuoteDetailPage({ onStatsChange }) {
           </article>
         </aside>
       </div>
+      <ConfirmModal
+        open={confirmTerminal}
+        title={`Cambiar a ${QUOTE_STATUS_LABELS[status] || status}`}
+        message={
+          status === "aprobada"
+            ? "Esta acción confirma que la venta se concretó. El estado quedará finalizado y no se podrá modificar."
+            : status === "cerrada"
+              ? "Esta acción cierra o cancela la oportunidad sin venta. El estado no se podrá modificar."
+              : "Esta acción rechaza la oportunidad de forma definitiva y no se podrá modificar."
+        }
+        variant={status === "aprobada" ? "normal" : "danger"}
+        confirmText={
+          status === "aprobada"
+            ? "Sí, aprobar venta"
+            : status === "rechazada"
+              ? "Sí, rechazar"
+              : "Sí, cerrar"
+        }
+        loading={saving}
+        onCancel={() => setConfirmTerminal(false)}
+        onConfirm={performStatusUpdate}
+      />
+      <AttachmentViewer
+        open={viewerIndex !== null}
+        src={viewerIndex === null ? "" : attachmentUrls[viewerIndex]}
+        filename={viewerFile?.filename}
+        onClose={() => setViewerIndex(null)}
+        onDownload={() =>
+          downloadQuoteAttachmentRequest(
+            quote._id,
+            viewerIndex,
+            viewerFile?.filename
+          ).catch((error) =>
+            showError(
+              getErrorMessage(error, "No fue posible descargar el adjunto")
+            )
+          )
+        }
+      />
     </section>
   );
 }

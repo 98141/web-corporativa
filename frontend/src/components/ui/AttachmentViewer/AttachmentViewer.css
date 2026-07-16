@@ -1,0 +1,62 @@
+.attachment-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1700;
+  display: grid;
+  place-items: center;
+  padding: var(--space-md);
+  background: rgba(12, 19, 36, 0.82);
+}
+
+.attachment-viewer__panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(64rem, 100%);
+  max-height: calc(100vh - 2rem);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-white);
+  box-shadow: var(--shadow-lg);
+}
+
+.attachment-viewer__panel header,
+.attachment-viewer__panel footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+}
+
+.attachment-viewer__panel header {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.attachment-viewer__panel header button {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-light);
+  color: var(--color-secondary);
+  font-size: 1.5rem;
+}
+
+.attachment-viewer__body {
+  display: grid;
+  place-items: center;
+  min-height: 16rem;
+  padding: var(--space-sm);
+  overflow: auto;
+  background: #10182b;
+}
+
+.attachment-viewer__body img {
+  max-height: 75vh;
+  object-fit: contain;
+}
+
+.attachment-viewer__panel footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--color-border);
+}

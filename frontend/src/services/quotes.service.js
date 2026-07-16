@@ -35,8 +35,8 @@ export async function getQuoteByIdRequest(id) {
   return data;
 }
 
-export async function updateQuoteStatusRequest(id, status) {
-  const { data } = await api.patch(`/quotes/${id}/status`, { status });
+export async function updateQuoteStatusRequest(id, status, comment) {
+  const { data } = await api.patch(`/quotes/${id}/status`, { status, comment });
   return data;
 }
 
@@ -76,4 +76,15 @@ export async function downloadQuoteAttachmentRequest(id, index, filename) {
   link.click();
   link.remove();
   window.URL.revokeObjectURL(blobUrl);
+}
+
+export async function viewQuoteAttachmentRequest(id, index) {
+  const response = await api.get(
+    `/quotes/${id}/attachments/${index}/view`,
+    {
+      responseType: "blob",
+      skipLoading: true,
+    }
+  );
+  return response.data;
 }

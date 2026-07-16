@@ -67,7 +67,7 @@ Contacto: nombre, empresa/marca, correo, teléfono, ciudad, país.
 Proyecto: categoría, producto de interés (opcional), origen de la fórmula (propia o estándar de Naisad), cantidad estimada, presentación, tipo de envase, ¿tiene diseño de marca?, fecha estimada de lanzamiento, descripción, adjuntos opcionales.
 Consentimientos: tratamiento de datos y política de privacidad (obligatorios).
 
-Estados: nueva → contactada → en análisis → cotización enviada → en negociación → aprobada / rechazada → cerrada.
+Estados: nueva → contactada → en análisis → cotización enviada → en negociación → aprobada. Desde cualquier estado activo puede terminar en rechazada o cerrada/cancelada. Aprobada, rechazada y cerrada son estados terminales.
 
 7. Panel administrativo (CMS)
 

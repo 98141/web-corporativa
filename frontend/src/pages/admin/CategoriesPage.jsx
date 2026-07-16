@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Button from "../../components/common/Button/Button";
+import ConfirmModal from "../../components/ui/ConfirmModal/ConfirmModal";
 import Input from "../../components/common/Input/Input";
 import Textarea from "../../components/common/Textarea/Textarea";
 import ImageUploader from "../../components/admin/ImageUploader/ImageUploader";
@@ -410,42 +411,21 @@ function CategoriesPage() {
         </div>
       ) : null}
 
-      {confirmTarget ? (
-        <div className="catalog-admin__modal" role="dialog" aria-modal="true">
-          <div className="catalog-admin__modal-panel">
-            <h3>
-              {confirmTarget.active ? "Desactivar categoría" : "Activar categoría"}
-            </h3>
-            {confirmTarget.active ? (
-              <p>
-                Los productos de esta categoría dejarán de mostrarse en el sitio.
-                ¿Confirmas desactivar <strong>{confirmTarget.name}</strong>?
-              </p>
-            ) : (
-              <p>
-                ¿Confirmas activar <strong>{confirmTarget.name}</strong>?
-              </p>
-            )}
-            <div className="catalog-admin__modal-actions">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setConfirmTarget(null)}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="button"
-                variant={confirmTarget.active ? "danger" : "primary"}
-                loading={saving}
-                onClick={confirmToggleActive}
-              >
-                Confirmar
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      <ConfirmModal
+        open={Boolean(confirmTarget)}
+        title={
+          confirmTarget?.active ? "Desactivar categoría" : "Activar categoría"
+        }
+        message={
+          confirmTarget?.active
+            ? `Los productos de esta categoría dejarán de mostrarse en el sitio. ¿Confirmas desactivar ${confirmTarget?.name || ""}?`
+            : `¿Confirmas activar ${confirmTarget?.name || ""}?`
+        }
+        variant={confirmTarget?.active ? "danger" : "normal"}
+        loading={saving}
+        onCancel={() => setConfirmTarget(null)}
+        onConfirm={confirmToggleActive}
+      />
     </section>
   );
 }
