@@ -57,9 +57,57 @@ const quoteUpload = multer({
   },
 });
 
+// La extensión y el mimetype ya validados en fileFilter son metadata que
+// declara el cliente; esta comprobación lee los primeros bytes reales del
+// archivo en disco para confirmar que el contenido coincide con lo declarado.
+const SIGNATURES = [
+  { extensions: [".pdf"], check: (buffer) => buffer.toString("latin1", 0, 4) === "%PDF" },
+  {
+    extensions: [".jpg", ".jpeg"],
+    check: (buffer) => buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff,
+  },
+  {
+    extensions: [".png"],
+    check: (buffer) =>
+      buffer
+        .subarray(0, 8)
+        .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+  },
+  {
+    extensions: [".webp"],
+    check: (buffer) =>
+      buffer.toString("latin1", 0, 4) === "RIFF" && buffer.toString("latin1", 8, 12) === "WEBP",
+  },
+];
+
+function matchesSignature(extension, buffer) {
+  const rule = SIGNATURES.find((item) => item.extensions.includes(extension));
+  return Boolean(rule && rule.check(buffer));
+}
+
+function verifyUploadedFiles(files = []) {
+  return files.every((file) => {
+    const extension = path.extname(file.originalname || "").toLowerCase();
+    const fd = fs.openSync(file.path, "r");
+    const buffer = Buffer.alloc(12);
+    fs.readSync(fd, buffer, 0, 12, 0);
+    fs.closeSync(fd);
+
+    return matchesSignature(extension, buffer);
+  });
+}
+
+function removeUploadedFiles(files = []) {
+  files.forEach((file) => {
+    fs.unlink(file.path, () => {});
+  });
+}
+
 module.exports = {
   quoteUpload,
   UPLOAD_DIR,
   ALLOWED_EXTENSIONS,
   ALLOWED_MIMETYPES,
+  verifyUploadedFiles,
+  removeUploadedFiles,
 };

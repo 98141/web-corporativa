@@ -113,17 +113,21 @@ async function createQuote(req, res, next) {
       ],
     });
 
-    const mailResult = await sendQuoteNotification(quote, {
+    sendQuoteNotification(quote, {
       categoryName: category.name,
       productName: product?.name,
-    });
-
-    if (!mailResult.mailSent) {
-      console.error("[quotes] mailSent=false", {
-        quoteId: quote._id.toString(),
-        reason: mailResult.reason,
+    })
+      .then((mailResult) => {
+        if (!mailResult.mailSent) {
+          console.error("[quotes] mailSent=false", {
+            quoteId: quote._id.toString(),
+            reason: mailResult.reason,
+          });
+        }
+      })
+      .catch((error) => {
+        console.error("[quotes] Error inesperado enviando notificación:", error.message);
       });
-    }
 
     return success(
       res,

@@ -4,7 +4,7 @@ const { success } = require("../utils/apiResponse");
 async function listActiveCategories(req, res, next) {
   try {
     const categories = await Category.find({ active: true })
-      .select("name slug active")
+      .select("name slug")
       .sort({ name: 1 });
 
     return success(res, categories, "Categorías obtenidas correctamente");
