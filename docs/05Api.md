@@ -90,11 +90,12 @@ Servicios — ✅ (Sprint 3)
 
 Archivos — ✅ (Sprint 3)
 
-| Método | Ruta     | Acceso    | Descripción                                                                                                               |
-| ------ | -------- | --------- | ------------------------------------------------------------------------------------------------------------------------- |
-| POST   | /uploads | 🔐 admin+ | Subir 1 imagen (jpg/png/webp, máx 7MB). Multer + sharp (máx 1600px + thumb 400px `-thumb`). Responde `{ url, thumbUrl }`. |
+| Método | Ruta     | Acceso    | Descripción                                                                                                                                                                                                 |
+| ------ | -------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | /uploads | 🔐 admin+ | Subir 1 imagen (jpg/png/webp, máx 7MB). Multer en memoria → Cloudinary (`naisad/images`) o fallback local en dev. Responde `{ url, thumbUrl, publicId }` (`url` w_1600 / `thumbUrl` w_400, `f_auto,q_auto`). |
+| DELETE | /uploads | 🔐 admin+ | Body `{ url }`. Elimina el recurso en Cloudinary (public_id derivado de la URL) o el archivo local. Mejor esfuerzo: si el destroy falla se loguea y no se bloquea al admin.                               |
 
-Estático público: `GET /uploads/images/*` (catálogo). Los adjuntos de cotizaciones siguen protegidos.
+Estático público (transición): `GET /uploads/images/*` sigue activo para URLs antiguas. Los adjuntos de cotizaciones siguen protegidos y locales (`uploads/quotes`).
 
 SEO técnico — ✅ (Sprint 5)
 

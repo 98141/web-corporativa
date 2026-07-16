@@ -1,6 +1,7 @@
 /**
  * Resuelve rutas relativas de medios (`/uploads/images/...`)
  * contra el origen del backend (sin el sufijo `/api`).
+ * URLs absolutas (https://, data:) se devuelven tal cual — Cloudinary incluido.
  */
 export function resolveMediaUrl(path) {
   if (!path) {
@@ -18,9 +19,27 @@ export function resolveMediaUrl(path) {
   return `${origin}${normalized}`;
 }
 
-/** Inserta el sufijo `-thumb` antes de la extensión. */
+/**
+ * Vista miniatura:
+ * - Cloudinary: sustituye w_1600 → w_400 en la URL de entrega.
+ * - Local: inserta el sufijo `-thumb` antes de la extensión.
+ */
 export function toThumbPath(path) {
   if (!path || typeof path !== "string") {
+    return path;
+  }
+
+  if (/res\.cloudinary\.com/i.test(path) || /\/image\/upload\//i.test(path)) {
+    if (/w_1600/.test(path)) {
+      return path.replace(/w_1600/g, "w_400");
+    }
+    // URL sin ancho explícito: insertar/ajustar transformación si es posible
+    if (/\/upload\//.test(path) && !/w_\d+/.test(path)) {
+      return path.replace(
+        /\/upload\//,
+        "/upload/f_auto,q_auto,w_400,c_limit/"
+      );
+    }
     return path;
   }
 

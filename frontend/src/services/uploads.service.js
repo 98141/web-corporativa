@@ -11,3 +11,13 @@ export async function uploadImageRequest(file, options = {}) {
 
   return data;
 }
+
+export async function deleteImageRequest(url, options = {}) {
+  const { data } = await api.delete("/uploads", {
+    data: { url },
+    skipLoading: true,
+    ...options,
+  });
+
+  return data;
+}

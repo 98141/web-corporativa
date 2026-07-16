@@ -9,6 +9,7 @@ import {
 } from "../../services/content.service";
 import { getErrorFields } from "../../utils/formErrors";
 import { resolveMediaUrl, toThumbPath } from "../../utils/mediaUrl";
+import { deleteImageRequest } from "../../services/uploads.service";
 import "./contentAdmin.css";
 
 const GALLERY_SLOTS = 8;
@@ -167,8 +168,14 @@ function ContentAboutPage() {
 
   function removeGallery(index) {
     setGallery((current) => {
+      const removed = current[index];
       const next = [...current];
       next[index] = "";
+
+      if (removed) {
+        deleteImageRequest(removed, { skipErrorToast: true }).catch(() => {});
+      }
+
       return next;
     });
   }

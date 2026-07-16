@@ -63,9 +63,21 @@
   bottom: 0;
   height: 4px;
   width: 100%;
-  background: var(--color-success);
+  background: var(--color-info);
   transform-origin: left center;
   animation: toast-progress var(--toast-duration, 4s) linear forwards;
+}
+
+.toast--success .toast__progress {
+  background: var(--color-success);
+}
+
+.toast--error .toast__progress {
+  background: var(--color-error);
+}
+
+.toast--warning .toast__progress {
+  background: var(--color-warning);
 }
 
 @keyframes toast-in {

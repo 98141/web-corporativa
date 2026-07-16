@@ -39,7 +39,7 @@ app.use(
         scriptSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
-        imgSrc: ["'self'", "data:", "blob:"],
+        imgSrc: ["'self'", "data:", "blob:", "https://res.cloudinary.com"],
         // /uploads se sirve en el mismo origen del API (o detrás del mismo proxy).
         // Google Maps embed (Contacto).
         frameSrc: [

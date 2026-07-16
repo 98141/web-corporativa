@@ -29,7 +29,7 @@ function buildCsp() {
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
-    `img-src 'self' data: blob:${extra}`,
+    `img-src 'self' data: blob: https://res.cloudinary.com${extra}`,
     "frame-src https://maps.google.com https://www.google.com",
     `connect-src 'self'${extra}`,
     "form-action 'self'",

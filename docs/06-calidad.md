@@ -131,7 +131,7 @@ Fecha de revisión: 15/07/2026.
 
 | Control        | Estado | Notas                                                                                                                                                                               |
 | -------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Helmet + CSP   | ✅     | API: `default-src 'self'`; Fonts; iframe Maps; uploads en mismo origen del API. SPA: misma política vía plugin Vite (cabecera en `preview` + meta en `build`; **no** en `dev`/HMR). |
+| Helmet + CSP   | ✅     | API: `default-src 'self'`; Fonts; iframe Maps; `img-src` incluye `https://res.cloudinary.com` (D-020). SPA: misma política vía plugin Vite (cabecera en `preview` + meta en `build`; **no** en `dev`/HMR). |
 | CORS           | ✅     | `origin` exacto = `CLIENT_URL` (sin `*`); methods `GET,POST,PUT,PATCH,DELETE,OPTIONS`; headers `Content-Type, Authorization`; `credentials: true`.                                  |
 | `X-Powered-By` | ✅     | Desactivado por Helmet + `app.disable("x-powered-by")`.                                                                                                                             |
 | CORP uploads   | ✅     | `Cross-Origin-Resource-Policy: cross-origin` en estáticos y Helmet (SPA en otro origen).                                                                                            |
@@ -184,7 +184,7 @@ Sin críticas/altas pendientes. Re-ejecutar en cada release: `cd backend && npm 
 | `POST /api/auth/login`                                                     | Público (rate limit)                    |
 | `PUT/PATCH/POST/DELETE` usuarios                                           | `superadmin` (`GET /assignees`: admin+) |
 | Categorías / productos / servicios (mutaciones)                            | `admin`, `superadmin`                   |
-| `POST /api/uploads`                                                        | `admin`, `superadmin`                   |
+| `POST /api/uploads` / `DELETE /api/uploads`                                | `admin`, `superadmin`                   |
 | CMS: content, process-steps, faqs, testimonials, contact-info (mutaciones) | `admin`, `superadmin`                   |
 | `POST /api/quotes`                                                         | Público (rate limit)                    |
 | Quotes: status, notes                                                      | Autenticado (cualquier rol de panel)    |

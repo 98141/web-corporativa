@@ -2,9 +2,9 @@ require("dotenv").config();
 
 const app = require("./app");
 const { connectDatabase } = require("./config/database");
-const { assertJwtSecret } = require("./config/validateEnv");
+const { assertEnv } = require("./config/validateEnv");
 
-assertJwtSecret();
+assertEnv();
 
 // Red de seguridad: un error no controlado no debe dejar el proceso en un
 // estado indefinido. Se registra y se sale limpio para que el gestor de

@@ -1,7 +1,7 @@
 const express = require("express");
 const { auth, authorize } = require("../middlewares/auth");
 const { imageUpload } = require("../middlewares/imageUpload");
-const { uploadImage } = require("../controllers/uploads.controller");
+const { uploadImage, deleteImage } = require("../controllers/uploads.controller");
 const { fail } = require("../utils/apiResponse");
 const { mapMulterError } = require("../utils/errorMessages");
 
@@ -12,6 +12,8 @@ const uploadContext = {
   maxFileSizeMb: 7,
   maxFiles: 1,
 };
+
+const adminOnly = [auth, authorize("admin", "superadmin")];
 
 function handleMulterError(error, _req, res, next) {
   if (!error) {
@@ -24,8 +26,7 @@ function handleMulterError(error, _req, res, next) {
 
 router.post(
   "/",
-  auth,
-  authorize("admin", "superadmin"),
+  ...adminOnly,
   (req, res, next) => {
     imageUpload.single("image")(req, res, (error) => {
       handleMulterError(error, req, res, next);
@@ -33,5 +34,7 @@ router.post(
   },
   uploadImage
 );
+
+router.delete("/", ...adminOnly, deleteImage);
 
 module.exports = router;

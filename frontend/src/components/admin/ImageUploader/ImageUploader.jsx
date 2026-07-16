@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { uploadImageRequest } from "../../../services/uploads.service";
+import { uploadImageRequest, deleteImageRequest } from "../../../services/uploads.service";
 import { getErrorMessage } from "../../../services/api";
 import { formatFileSizeMb, isNetworkError } from "../../../utils/formErrors";
 import { resolveMediaUrl, toThumbPath } from "../../../utils/mediaUrl";
@@ -148,13 +148,24 @@ function ImageUploader({
     }
   }
 
-  function handleRemove(index) {
+  async function handleRemove(index) {
     if (disabled || uploading) {
       return;
     }
 
+    const removedUrl = urls[index];
     emit(urls.filter((_, i) => i !== index));
     setFileIssues([]);
+
+    if (!removedUrl) {
+      return;
+    }
+
+    try {
+      await deleteImageRequest(removedUrl, { skipErrorToast: true });
+    } catch {
+      // Mejor esfuerzo: no bloquear al admin si falla el borrado remoto
+    }
   }
 
   function moveImage(index, direction) {
