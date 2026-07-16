@@ -1,3 +1,4 @@
+const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -11,6 +12,7 @@ const sanitizeMongo = require("./middlewares/sanitizeMongo");
 const app = express();
 
 const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+const imagesDir = path.join(__dirname, "../uploads/images");
 
 app.use(helmet());
 app.use(
@@ -38,6 +40,17 @@ const globalLimiter = rateLimit({
 
 app.use(globalLimiter);
 app.use("/api", routes);
+
+// Catálogo: imágenes públicas. Adjuntos de cotizaciones siguen protegidos.
+app.use(
+  "/uploads/images",
+  express.static(imagesDir, {
+    setHeaders(res) {
+      res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+    },
+  })
+);
+
 app.use(notFound);
 app.use(errorHandler);
 

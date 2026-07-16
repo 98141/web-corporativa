@@ -50,27 +50,59 @@ Método | Ruta | Acceso | Descripción
 
 Sin DELETE: las solicitudes nunca se eliminan (ver 04-modelo-de-datos).
 
-Categorías — 🔧 (lectura mínima Sprint 2 / CRUD Sprint 3) — D-016
+Categorías — ✅ (Sprint 3)
 
-GET /categories 🌐 ✅ Solo activas (versión mínima).
-CRUD admin 🔜 Sprint 3.
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| GET | /categories | 🌐 | Activas, `order` asc. Incluye `description` e `image` (compatible QuoteForm). |
+| GET | /categories/all | 🔐 admin+ | Todas (activas e inactivas). |
+| POST | /categories | 🔐 admin+ | Crear. `name` requerido; slug auto si no viene. |
+| PUT | /categories/:id | 🔐 admin+ | Actualizar. |
+| PATCH | /categories/:id/order | 🔐 admin+ | Reordenar (ver estrategia abajo). |
+| PATCH | /categories/:id/active | 🔐 admin+ | Activar/desactivar. Al desactivar, sus productos dejan de listarse en GET públicos. |
 
-Productos — 🔧 (lectura mínima Sprint 2 / CRUD Sprint 3) — D-016
+Productos — ✅ (Sprint 3)
 
-GET /products 🌐 ✅ Publicados. Query: category (slug). Respuesta mínima: name + slug.
-Resto (ficha, CRUD admin, publish/order) 🔜 Sprint 3.
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| GET | /products | 🌐 | Publicados, no eliminados, de categoría activa. Query: `category` (slug), `featured`, `tag`, `search`. Devuelve `shortDesc`, `image` (=images[0]), `tags`, slug de categoría. |
+| GET | /products/slug/:slug | 🌐 | Ficha completa publicada; 404 si borrador, eliminado o categoría inactiva. |
+| GET | /products/all | 🔐 admin+ | No eliminados. Query: `category`, `published`, `featured`, `search`. |
+| POST | /products | 🔐 admin+ | Crear (imágenes = urls de `/uploads`). |
+| PUT | /products/:id | 🔐 admin+ | Actualizar. |
+| PATCH | /products/:id/publish | 🔐 admin+ | Body `{ published }`. |
+| PATCH | /products/:id/feature | 🔐 admin+ | Body `{ featured }`. |
+| PATCH | /products/:id/order | 🔐 admin+ | Reordenar dentro de la misma categoría. |
+| DELETE | /products/:id | 🔐 admin+ | Borrado lógico: `published:false` + `deleted:true`. Nunca físico (preserva populate de cotizaciones). |
 
-Servicios — 🔜 (Sprint 3)
+**Panel admin — guardado de producto:** «Guardar borrador» permanece en el editor (si es alta nueva, navega a `/admin/productos/:id/editar`). «Guardar y publicar» redirige a la lista `/admin/productos`.
 
-Misma estructura que productos: GET /services 🌐, GET /services/slug/:slug 🌐, y CRUD 🔐 admin+ (/services/all, POST, PUT, PATCH publish/order, DELETE lógico).
+Servicios — ✅ (Sprint 3)
+
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| GET | /services | 🌐 | Publicados y no eliminados. Query: `search`. |
+| GET | /services/slug/:slug | 🌐 | Ficha completa publicada; 404 si borrador/eliminado. |
+| GET | /services/all | 🔐 admin+ | No eliminados. Query: `published`, `search`. |
+| POST | /services | 🔐 admin+ | Crear. |
+| PUT | /services/:id | 🔐 admin+ | Actualizar. |
+| PATCH | /services/:id/publish | 🔐 admin+ | Body `{ published }`. |
+| PATCH | /services/:id/order | 🔐 admin+ | Reordenar (estrategia abajo). |
+| DELETE | /services/:id | 🔐 admin+ | Borrado lógico (`published:false` + `deleted:true`). |
+
+**Estrategia de orden (categorías, productos, servicios):** `PATCH .../order` con body `{ direction: "up" | "down" }`. Intercambia posición con el vecino en la lista ordenada por `order` asc y reindexa `order` = 0..n-1. En productos el alcance son los hermanos de la misma categoría (no eliminados).
+
+Archivos — ✅ (Sprint 3)
+
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| POST | /uploads | 🔐 admin+ | Subir 1 imagen (jpg/png/webp, máx 3MB). Multer + sharp (máx 1600px + thumb 400px `-thumb`). Responde `{ url, thumbUrl }`. |
+
+Estático público: `GET /uploads/images/*` (catálogo). Los adjuntos de cotizaciones siguen protegidos.
 
 Contenido del sitio — 🔜 (Sprint 4)
 
 MétodoRutaAccesoDescripciónGET/content🌐Todo el contenido por claves (o ?prefix=home.)PUT/content/:key🔐 admin+Actualizar valor/imagen de una claveGET/POST/PUT/PATCH/process-steps...mixtoLectura 🌐, escritura 🔐 admin+GET/POST/PUT/PATCH/faqs...mixtoLectura 🌐 (publicadas), escritura 🔐 admin+GET/POST/PUT/PATCH/testimonials...mixtoLectura 🌐 (publicados), escritura 🔐 admin+GET/contact-info🌐Datos de contacto (footer, WhatsApp, mapa)PUT/contact-info🔐 admin+Actualizar (singleton)
-
-Archivos — 🔜 (Sprint 3)
-
-MétodoRutaAccesoDescripciónPOST/uploads🔐 admin+Subir imagen (valida tipo/tamaño, devuelve url)
 
 
 Reglas transversales

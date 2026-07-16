@@ -37,11 +37,11 @@ El corazón del negocio. QuoteRequest completo, endpoint público con validació
 Cierre: flujo completo visitante → BD → correo → panel → gestión, verificado (API e2e + build frontend). Category/Product mínimos (D-016) para no bloquear referencias.
 
 
-Sprint 3 — Catálogo: categorías, productos y servicios (1.5 semanas)
+Sprint 3 — Catálogo: categorías, productos y servicios (1.5 semanas) — ✅ cerrado 15/07/2026
 
 CRUD de Category, Product, Service (lectura pública / escritura protegida), gestión de imágenes, slugs únicos, publicar/despublicar, orden manual, destacados, SEO por elemento. Frontend público del catálogo y fichas. Panel de gestión con galería y ordenamiento. Seed con el contenido inicial de las tres categorías.
 
-Cierre: borradores invisibles en público; orden del panel = orden del sitio; CTA de cada ficha preselecciona el producto en el formulario.
+Cierre: borradores invisibles en público; orden del panel = orden del sitio; CTA de cada ficha preselecciona el producto en el formulario (`/contacto?producto={slug}#cotizacion`).
 
 
 Sprint 4 — Contenido institucional y páginas públicas (1.5 semanas)

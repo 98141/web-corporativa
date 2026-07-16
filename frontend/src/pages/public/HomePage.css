@@ -1,0 +1,65 @@
+.home-page__hero {
+  min-height: calc(100vh - 5rem);
+  display: grid;
+  align-items: center;
+  padding: var(--space-2xl) 0;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(200, 50, 43, 0.18), transparent 28%),
+    linear-gradient(145deg, #0f1629 0%, var(--color-secondary) 48%, #2a3d6d 100%);
+  color: var(--color-white);
+}
+
+.home-page__hero-inner {
+  max-width: 42rem;
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.home-page__eyebrow {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.home-page__hero h1 {
+  margin: 0;
+  color: var(--color-white);
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 1.1;
+}
+
+.home-page__hero p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.86);
+  line-height: 1.6;
+  font-size: var(--text-lg);
+}
+
+.home-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.home-page__actions .ui-button--ghost {
+  border-color: rgba(255, 255, 255, 0.35);
+  color: var(--color-white);
+}
+
+.home-page__actions .ui-button--ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.home-page__secondary {
+  margin-top: 0.35rem !important;
+  font-size: var(--text-sm) !important;
+}
+
+.home-page__secondary a {
+  color: #ffd7d4;
+  font-weight: 700;
+}

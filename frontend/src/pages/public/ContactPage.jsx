@@ -1,10 +1,17 @@
 import { CONTACT_PLACEHOLDERS } from "../../constants/contact";
 import QuoteForm from "../../components/QuoteForm/QuoteForm";
+import Seo from "../../components/seo/Seo";
 import "./ContactPage.css";
 
 function ContactPage() {
   return (
     <div className="contact-page">
+      <Seo
+        title="Contacto"
+        description="Habla con Industrias Naisad y solicita cotización de maquila para tu marca."
+        path="/contacto"
+      />
+
       <section className="contact-page__hero">
         <div className="container">
           <h1>Contacto</h1>

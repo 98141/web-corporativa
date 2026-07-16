@@ -11,11 +11,20 @@ const UsersPage = lazy(() => import("../pages/admin/UsersPage"));
 const DesignSystemPage = lazy(() => import("../pages/admin/DesignSystemPage"));
 const QuotesPage = lazy(() => import("../pages/admin/QuotesPage"));
 const QuoteDetailPage = lazy(() => import("../pages/admin/QuoteDetailPage"));
+const CategoriesPage = lazy(() => import("../pages/admin/CategoriesPage"));
+const ServicesPage = lazy(() => import("../pages/admin/ServicesPage"));
+const AdminProductsPage = lazy(() => import("../pages/admin/ProductsPage"));
+const ProductFormPage = lazy(() => import("../pages/admin/ProductFormPage"));
 
 const HomePage = lazy(() => import("../pages/public/HomePage"));
 const AboutPage = lazy(() => import("../pages/public/AboutPage"));
 const SolutionsPage = lazy(() => import("../pages/public/SolutionsPage"));
+const ServiceDetailPage = lazy(() => import("../pages/public/ServiceDetailPage"));
 const ProductsPage = lazy(() => import("../pages/public/ProductsPage"));
+const CategoryProductsPage = lazy(
+  () => import("../pages/public/CategoryProductsPage")
+);
+const ProductDetailPage = lazy(() => import("../pages/public/ProductDetailPage"));
 const ProcessPage = lazy(() => import("../pages/public/ProcessPage"));
 const ContactPage = lazy(() => import("../pages/public/ContactPage"));
 const FaqPage = lazy(() => import("../pages/public/FaqPage"));
@@ -46,18 +55,11 @@ function AppRoutes() {
             <Route path="solicitudes/:id" element={<QuoteDetailWithStats />} />
 
             <Route element={<ProtectedRoute roles={["superadmin", "admin"]} />}>
-              <Route
-                path="productos"
-                element={<PlaceholderPage title="Productos" />}
-              />
-              <Route
-                path="categorias"
-                element={<PlaceholderPage title="Categorías" />}
-              />
-              <Route
-                path="servicios"
-                element={<PlaceholderPage title="Servicios" />}
-              />
+              <Route path="productos" element={<AdminProductsPage />} />
+              <Route path="productos/nuevo" element={<ProductFormPage />} />
+              <Route path="productos/:id/editar" element={<ProductFormPage />} />
+              <Route path="categorias" element={<CategoriesPage />} />
+              <Route path="servicios" element={<ServicesPage />} />
               <Route
                 path="contenido"
                 element={<PlaceholderPage title="Contenido" />}
@@ -75,10 +77,10 @@ function AppRoutes() {
           <Route index element={<HomePage />} />
           <Route path="nosotros" element={<AboutPage />} />
           <Route path="soluciones" element={<SolutionsPage />} />
-          <Route path="soluciones/:slug" element={<SolutionsPage />} />
+          <Route path="soluciones/:slug" element={<ServiceDetailPage />} />
           <Route path="productos" element={<ProductsPage />} />
-          <Route path="productos/:categoria" element={<ProductsPage />} />
-          <Route path="producto/:slug" element={<ProductsPage />} />
+          <Route path="productos/:categoria" element={<CategoryProductsPage />} />
+          <Route path="producto/:slug" element={<ProductDetailPage />} />
           <Route path="proceso-de-maquila" element={<ProcessPage />} />
           <Route path="contacto" element={<ContactPage />} />
           <Route path="preguntas-frecuentes" element={<FaqPage />} />

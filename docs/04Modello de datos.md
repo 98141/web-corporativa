@@ -20,7 +20,7 @@ js{
   lastLogin:    { type: Date }
 }
 
-Category — 🔧 (mínimo Sprint 2 en código; campos completos Sprint 3 — D-016)
+Category — ✅ (Sprint 3; base mínima Sprint 2 — D-016 saldada)
 
 js{
   name:        { type: String, required: true },
@@ -34,7 +34,7 @@ js{
 
 Seed inicial: cuidado-del-hogar, cuidado-de-la-ropa, cuidado-personal.
 
-Product — 🔧 (campos completos Sprint 3; base mínima ya en Sprint 2 — D-016)
+Product — ✅ (Sprint 3; base mínima Sprint 2 — D-016 saldada)
 
 js{
   name:                 { type: String, required: true },
@@ -50,13 +50,14 @@ js{
   tags:                 [String],                             // ej: "vegano", "biodegradable"
   featured:             { type: Boolean, default: false },
   published:            { type: Boolean, default: false },
+  deleted:              { type: Boolean, default: false },    // borrado lógico (Sprint 3)
   order:                { type: Number, default: 0 },
   seo:                  { title: String, description: String }
 }
 
-Sin precio, sin stock (D-001).
+Sin precio, sin stock (D-001). DELETE físico prohibido si hay solicitudes; siempre borrado lógico.
 
-Service — 🔜 (Sprint 3)
+Service — ✅ (Sprint 3)
 
 js{
   name:        { type: String, required: true },
@@ -66,10 +67,11 @@ js{
   images:      [String],
   order:       { type: Number, default: 0 },
   published:   { type: Boolean, default: true },
+  deleted:     { type: Boolean, default: false },             // borrado lógico
   seo:         { title: String, description: String }
 }
 
-Seed: maquila, marca privada, envasado y etiquetado, personalización de producto, asesoría de producto y empaque.
+Seed: maquila, marca-privada, envasado-y-etiquetado, personalizacion-de-producto, asesoria-de-producto-y-empaque.
 
 QuoteRequest — ✅ (Sprint 2) — ⭐ colección central del negocio
 

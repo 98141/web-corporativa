@@ -164,7 +164,14 @@ function QuoteForm() {
 
   useEffect(() => {
     let cancelled = false;
-    const productSlug = searchParams.get("producto");
+    const productSlug =
+      searchParams.get("producto") ||
+      // Compat D-005: #cotizacion?producto=slug
+      (() => {
+        const hash = window.location.hash || "";
+        const match = hash.match(/[?&]producto=([^&]+)/);
+        return match ? decodeURIComponent(match[1]) : null;
+      })();
 
     async function preselectProduct() {
       if (!productSlug || categories.length === 0) {
@@ -173,8 +180,12 @@ function QuoteForm() {
 
       try {
         for (const category of categories) {
-          const response = await listProductsRequest(category.slug, { skipLoading: true });
-          const match = (response.data || []).find((item) => item.slug === productSlug);
+          const response = await listProductsRequest(category.slug, {
+            skipLoading: true,
+          });
+          const match = (response.data || []).find(
+            (item) => item.slug === productSlug
+          );
 
           if (match && !cancelled) {
             setForm((current) => ({

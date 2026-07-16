@@ -1,0 +1,210 @@
+.catalog-admin__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.catalog-admin__header h2 {
+  margin: 0 0 0.35rem;
+  font-size: var(--text-2xl);
+}
+
+.catalog-admin__header p {
+  margin: 0;
+  color: var(--color-gray);
+}
+
+.catalog-admin__table-wrap,
+.catalog-admin__modal-panel {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.catalog-admin__table-wrap {
+  overflow: auto;
+}
+
+.catalog-admin__table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 44rem;
+}
+
+.catalog-admin__table th,
+.catalog-admin__table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: middle;
+  font-size: var(--text-sm);
+}
+
+.catalog-admin__table th {
+  color: var(--color-secondary);
+  background: #f8f9fc;
+  font-weight: 700;
+}
+
+.catalog-admin__thumb {
+  width: 3rem;
+  height: 3rem;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-light);
+  display: block;
+}
+
+.catalog-admin__thumb--empty {
+  display: grid;
+  place-items: center;
+  color: var(--color-gray);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.catalog-admin__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.catalog-admin__badge--active,
+.catalog-admin__badge--published {
+  background: #e8f7ef;
+  color: var(--color-success);
+}
+
+.catalog-admin__badge--inactive,
+.catalog-admin__badge--draft {
+  background: #eceff3;
+  color: var(--color-gray);
+}
+
+.catalog-admin__order {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.catalog-admin__order-btn {
+  width: 1.85rem;
+  height: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  color: var(--color-secondary);
+  cursor: pointer;
+  line-height: 1;
+  font-size: 0.7rem;
+}
+
+.catalog-admin__order-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.catalog-admin__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.catalog-admin__empty {
+  margin: 0;
+  padding: var(--space-lg);
+  text-align: center;
+  color: var(--color-gray);
+}
+
+.catalog-admin__modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: var(--space-md);
+  background: rgba(28, 28, 28, 0.45);
+  overflow: auto;
+}
+
+.catalog-admin__modal-panel {
+  width: min(36rem, 100%);
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+}
+
+.catalog-admin__modal-panel h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.catalog-admin__modal-panel > p {
+  margin: 0;
+  color: var(--color-gray);
+}
+
+.catalog-admin__modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
+.catalog-admin__seo {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.75rem;
+}
+
+.catalog-admin__seo summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-secondary);
+  font-size: var(--text-sm);
+}
+
+.catalog-admin__seo-body {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.catalog-admin__counter {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: var(--text-xs);
+  color: var(--color-gray);
+  text-align: right;
+}
+
+.catalog-admin__counter--warn {
+  color: var(--color-warning);
+}
+
+.catalog-admin__benefits {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.catalog-admin__benefits-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: start;
+}
+
+.catalog-admin__benefits-actions {
+  display: flex;
+  justify-content: flex-start;
+}

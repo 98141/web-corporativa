@@ -185,11 +185,11 @@ El frontend y backend funcionan como aplicaciones independientes.
 
 ## 13. Estado actual
 
-* Sprint 0–1 cerrados (auth, usuarios, layout admin).
-* Sprint 2 cerrado: cotizaciones (público + panel `/admin/solicitudes`).
+* Sprint 0–2 cerrados (auth, usuarios, cotizaciones).
+* Sprint 3 cerrado: catálogo completo (API + panel + páginas públicas productos/soluciones).
 * Estructura real: `frontend/` + `backend/` (no `client/`/`server/`).
 * No reconstruir lo ya entregado; no reinicializar React/Vite/Node/Express.
-* Docs: `/docs` + este archivo. Siguiente: Sprint 3 (catálogo CMS).
+* Docs: `/docs` + este archivo. Siguiente: Sprint 4 (contenido institucional).
 
 ## 14. Variables de entorno previstas
 
