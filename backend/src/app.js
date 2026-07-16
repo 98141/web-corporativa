@@ -16,6 +16,16 @@ const app = express();
 const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
 const imagesDir = path.join(__dirname, "../uploads/images");
 
+// Detrás de un reverse proxy (producción), TRUST_PROXY debe indicar los saltos
+// confiables (ej. "1") para que req.ip y express-rate-limit usen la IP real del
+// cliente en vez de la del proxy. Sin proxy (desarrollo local), se deja sin
+// configurar: valor por defecto de Express (no confía en X-Forwarded-For).
+const trustProxy = process.env.TRUST_PROXY;
+if (trustProxy) {
+  const numericHops = Number(trustProxy);
+  app.set("trust proxy", Number.isNaN(numericHops) ? trustProxy : numericHops);
+}
+
 // Helmet desactiva X-Powered-By; lo reforzamos explícitamente.
 app.disable("x-powered-by");
 app.use(
