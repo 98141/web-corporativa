@@ -2,18 +2,14 @@
 
 Sitio Web Corporativo — Industrias Naisad
 
-
 Fuente de verdad de los endpoints. Se actualiza al cierre de cada sprint: 🔜 planeado · 🔧 en construcción · ✅ implementado.
 Base: /api · Formato de respuesta estándar en TODOS los endpoints:
-
-
 
 json{ "success": true, "data": {}, "message": "Descripción del resultado" }
 
 Errores: mismo formato con success: false y código HTTP apropiado (400 validación, 401 sin sesión, 403 sin permiso, 404 no encontrado, 429 rate limit, 500 interno).
 Autenticación: header Authorization: Bearer <JWT>.
 Leyenda de acceso: 🌐 público · 🔐 autenticado · roles entre paréntesis.
-
 
 Salud — ✅ (Sprint 0)
 
@@ -36,108 +32,107 @@ PATCH/users/:id/active🔐 superadminActivar/desactivar (sin DELETE)
 
 Cotizaciones — ✅ (Sprint 2) ⭐
 
-Método | Ruta | Acceso | Descripción
-| --- | --- | --- | --- |
-| POST | /quotes | 🌐 rate limit | Crear solicitud + adjuntos + correo async |
-| GET | /quotes | 🔐 todos | Listar con filtros, búsqueda y paginación `{ items, total, page, pages }` |
-| GET | /quotes/stats | 🔐 todos | Conteos por estado + total del mes |
-| GET | /quotes/export | 🔐 admin+ | CSV UTF-8 BOM con filtros del listado |
-| GET | /quotes/:id | 🔐 todos | Detalle populado (notas, historial, asignado) |
-| PATCH | /quotes/:id/status | 🔐 todos | Cambiar estado + history |
-| POST | /quotes/:id/notes | 🔐 todos | Nota interna (máx. 1000) |
-| PATCH | /quotes/:id/assign | 🔐 admin+ | Asignar responsable activo |
-| GET | /quotes/:id/attachments/:index | 🔐 todos | Descarga segura del adjunto |
+| Método | Ruta                           | Acceso        | Descripción                                                               |
+| ------ | ------------------------------ | ------------- | ------------------------------------------------------------------------- |
+| POST   | /quotes                        | 🌐 rate limit | Crear solicitud + adjuntos + correo async                                 |
+| GET    | /quotes                        | 🔐 todos      | Listar con filtros, búsqueda y paginación `{ items, total, page, pages }` |
+| GET    | /quotes/stats                  | 🔐 todos      | Conteos por estado + total del mes                                        |
+| GET    | /quotes/export                 | 🔐 admin+     | CSV UTF-8 BOM con filtros del listado                                     |
+| GET    | /quotes/:id                    | 🔐 todos      | Detalle populado (notas, historial, asignado)                             |
+| PATCH  | /quotes/:id/status             | 🔐 todos      | Cambiar estado + history                                                  |
+| POST   | /quotes/:id/notes              | 🔐 todos      | Nota interna (máx. 1000)                                                  |
+| PATCH  | /quotes/:id/assign             | 🔐 admin+     | Asignar responsable activo                                                |
+| GET    | /quotes/:id/attachments/:index | 🔐 todos      | Descarga segura del adjunto                                               |
 
 Sin DELETE: las solicitudes nunca se eliminan (ver 04-modelo-de-datos).
 
 Categorías — ✅ (Sprint 3)
 
-| Método | Ruta | Acceso | Descripción |
-| --- | --- | --- | --- |
-| GET | /categories | 🌐 | Activas, `order` asc. Incluye `description` e `image` (compatible QuoteForm). |
-| GET | /categories/all | 🔐 admin+ | Todas (activas e inactivas). |
-| POST | /categories | 🔐 admin+ | Crear. `name` requerido; slug auto si no viene. |
-| PUT | /categories/:id | 🔐 admin+ | Actualizar. |
-| PATCH | /categories/:id/order | 🔐 admin+ | Reordenar (ver estrategia abajo). |
-| PATCH | /categories/:id/active | 🔐 admin+ | Activar/desactivar. Al desactivar, sus productos dejan de listarse en GET públicos. |
+| Método | Ruta                   | Acceso    | Descripción                                                                         |
+| ------ | ---------------------- | --------- | ----------------------------------------------------------------------------------- |
+| GET    | /categories            | 🌐        | Activas, `order` asc. Incluye `description` e `image` (compatible QuoteForm).       |
+| GET    | /categories/all        | 🔐 admin+ | Todas (activas e inactivas).                                                        |
+| POST   | /categories            | 🔐 admin+ | Crear. `name` requerido; slug auto si no viene.                                     |
+| PUT    | /categories/:id        | 🔐 admin+ | Actualizar.                                                                         |
+| PATCH  | /categories/:id/order  | 🔐 admin+ | Reordenar (ver estrategia abajo).                                                   |
+| PATCH  | /categories/:id/active | 🔐 admin+ | Activar/desactivar. Al desactivar, sus productos dejan de listarse en GET públicos. |
 
 Productos — ✅ (Sprint 3)
 
-| Método | Ruta | Acceso | Descripción |
-| --- | --- | --- | --- |
-| GET | /products | 🌐 | Publicados, no eliminados, de categoría activa. Query: `category` (slug), `featured`, `tag`, `search`. Devuelve `shortDesc`, `image` (=images[0]), `tags`, slug de categoría. |
-| GET | /products/slug/:slug | 🌐 | Ficha completa publicada; 404 si borrador, eliminado o categoría inactiva. |
-| GET | /products/all | 🔐 admin+ | No eliminados. Query: `category`, `published`, `featured`, `search`. |
-| POST | /products | 🔐 admin+ | Crear (imágenes = urls de `/uploads`). |
-| PUT | /products/:id | 🔐 admin+ | Actualizar. |
-| PATCH | /products/:id/publish | 🔐 admin+ | Body `{ published }`. |
-| PATCH | /products/:id/feature | 🔐 admin+ | Body `{ featured }`. |
-| PATCH | /products/:id/order | 🔐 admin+ | Reordenar dentro de la misma categoría. |
-| DELETE | /products/:id | 🔐 admin+ | Borrado lógico: `published:false` + `deleted:true`. Nunca físico (preserva populate de cotizaciones). |
+| Método | Ruta                  | Acceso    | Descripción                                                                                                                                                                   |
+| ------ | --------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | /products             | 🌐        | Publicados, no eliminados, de categoría activa. Query: `category` (slug), `featured`, `tag`, `search`. Devuelve `shortDesc`, `image` (=images[0]), `tags`, slug de categoría. |
+| GET    | /products/slug/:slug  | 🌐        | Ficha completa publicada; 404 si borrador, eliminado o categoría inactiva.                                                                                                    |
+| GET    | /products/all         | 🔐 admin+ | No eliminados. Query: `category`, `published`, `featured`, `search`.                                                                                                          |
+| POST   | /products             | 🔐 admin+ | Crear (imágenes = urls de `/uploads`).                                                                                                                                        |
+| PUT    | /products/:id         | 🔐 admin+ | Actualizar.                                                                                                                                                                   |
+| PATCH  | /products/:id/publish | 🔐 admin+ | Body `{ published }`.                                                                                                                                                         |
+| PATCH  | /products/:id/feature | 🔐 admin+ | Body `{ featured }`.                                                                                                                                                          |
+| PATCH  | /products/:id/order   | 🔐 admin+ | Reordenar dentro de la misma categoría.                                                                                                                                       |
+| DELETE | /products/:id         | 🔐 admin+ | Borrado lógico: `published:false` + `deleted:true`. Nunca físico (preserva populate de cotizaciones).                                                                         |
 
 **Panel admin — guardado de producto:** «Guardar borrador» permanece en el editor (si es alta nueva, navega a `/admin/productos/:id/editar`). «Guardar y publicar» redirige a la lista `/admin/productos`.
 
 Servicios — ✅ (Sprint 3)
 
-| Método | Ruta | Acceso | Descripción |
-| --- | --- | --- | --- |
-| GET | /services | 🌐 | Publicados y no eliminados. Query: `search`. |
-| GET | /services/slug/:slug | 🌐 | Ficha completa publicada; 404 si borrador/eliminado. |
-| GET | /services/all | 🔐 admin+ | No eliminados. Query: `published`, `search`. |
-| POST | /services | 🔐 admin+ | Crear. |
-| PUT | /services/:id | 🔐 admin+ | Actualizar. |
-| PATCH | /services/:id/publish | 🔐 admin+ | Body `{ published }`. |
-| PATCH | /services/:id/order | 🔐 admin+ | Reordenar (estrategia abajo). |
-| DELETE | /services/:id | 🔐 admin+ | Borrado lógico (`published:false` + `deleted:true`). |
+| Método | Ruta                  | Acceso    | Descripción                                          |
+| ------ | --------------------- | --------- | ---------------------------------------------------- |
+| GET    | /services             | 🌐        | Publicados y no eliminados. Query: `search`.         |
+| GET    | /services/slug/:slug  | 🌐        | Ficha completa publicada; 404 si borrador/eliminado. |
+| GET    | /services/all         | 🔐 admin+ | No eliminados. Query: `published`, `search`.         |
+| POST   | /services             | 🔐 admin+ | Crear.                                               |
+| PUT    | /services/:id         | 🔐 admin+ | Actualizar.                                          |
+| PATCH  | /services/:id/publish | 🔐 admin+ | Body `{ published }`.                                |
+| PATCH  | /services/:id/order   | 🔐 admin+ | Reordenar (estrategia abajo).                        |
+| DELETE | /services/:id         | 🔐 admin+ | Borrado lógico (`published:false` + `deleted:true`). |
 
 **Estrategia de orden (categorías, productos, servicios):** `PATCH .../order` con body `{ direction: "up" | "down" }`. Intercambia posición con el vecino en la lista ordenada por `order` asc y reindexa `order` = 0..n-1. En productos el alcance son los hermanos de la misma categoría (no eliminados).
 
 Archivos — ✅ (Sprint 3)
 
-| Método | Ruta | Acceso | Descripción |
-| --- | --- | --- | --- |
-| POST | /uploads | 🔐 admin+ | Subir 1 imagen (jpg/png/webp, máx 3MB). Multer + sharp (máx 1600px + thumb 400px `-thumb`). Responde `{ url, thumbUrl }`. |
+| Método | Ruta     | Acceso    | Descripción                                                                                                               |
+| ------ | -------- | --------- | ------------------------------------------------------------------------------------------------------------------------- |
+| POST   | /uploads | 🔐 admin+ | Subir 1 imagen (jpg/png/webp, máx 7MB). Multer + sharp (máx 1600px + thumb 400px `-thumb`). Responde `{ url, thumbUrl }`. |
 
 Estático público: `GET /uploads/images/*` (catálogo). Los adjuntos de cotizaciones siguen protegidos.
 
 SEO técnico — ✅ (Sprint 5)
 
-| Método | Ruta | Acceso | Descripción |
-| --- | --- | --- | --- |
-| GET | /sitemap.xml | 🌐 | Sitemap dinámico: rutas estáticas públicas + `/producto/:slug` publicados + `/productos/:categoria` activas + `/soluciones/:slug` publicados. `lastmod` desde `updatedAt`. Caché en memoria 1 h (`X-Sitemap-Cache: HIT\|MISS`). |
-| GET | /robots.txt | 🌐 | `Allow: /`; `Disallow: /admin` y `/api`. `Sitemap:` apunta a `{PUBLIC_URL}/sitemap.xml` (`PUBLIC_URL` o fallback `CLIENT_URL`). |
+| Método | Ruta         | Acceso | Descripción                                                                                                                                                                                                                     |
+| ------ | ------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | /sitemap.xml | 🌐     | Sitemap dinámico: rutas estáticas públicas + `/producto/:slug` publicados + `/productos/:categoria` activas + `/soluciones/:slug` publicados. `lastmod` desde `updatedAt`. Caché en memoria 1 h (`X-Sitemap-Cache: HIT\|MISS`). |
+| GET    | /robots.txt  | 🌐     | `Allow: /`; `Disallow: /admin` y `/api`. `Sitemap:` apunta a `{PUBLIC_URL}/sitemap.xml` (`PUBLIC_URL` o fallback `CLIENT_URL`).                                                                                                 |
 
 **Notas:** ambas rutas viven en la raíz del servidor Express (fuera de `/api`). En producción el reverse proxy debe exponerlas en el mismo host público. Frontend: meta OG/Twitter + JSON-LD Organization (global), Product (ficha, sin offers/price — D-001) y FAQPage.
 
 Contenido del sitio — ✅ (Sprint 4)
 
-| Método | Ruta | Acceso | Descripción |
-| --- | --- | --- | --- |
-| GET | /content | 🌐 | Contenido por claves. Query `prefix` (ej. `home.`) → `{ key: { value, image, type } }`. |
-| PUT | /content/:key | 🔐 admin+ | Upsert. **Lista blanca** en `backend/src/config/contentKeys.js`; clave desconocida → 400. |
-| GET | /process-steps | 🌐 | Etapas activas, orden asc. |
-| GET | /process-steps/all | 🔐 admin+ | Todas. |
-| POST | /process-steps | 🔐 admin+ | Crear. |
-| PUT | /process-steps/:id | 🔐 admin+ | Actualizar. |
-| PATCH | /process-steps/:id/order | 🔐 admin+ | `{ direction: "up"\|"down" }`. |
-| PATCH | /process-steps/:id/active | 🔐 admin+ | `{ active }`. |
-| GET | /faqs | 🌐 | Publicadas. |
-| GET | /faqs/all | 🔐 admin+ | Todas. |
-| POST / PUT / PATCH publish\|order / DELETE | /faqs… | 🔐 admin+ | CRUD; DELETE = despublicar. |
-| GET | /testimonials | 🌐 | Publicados. |
-| GET | /testimonials/all | 🔐 admin+ | Todos. |
-| POST / PUT / PATCH publish\|order / DELETE | /testimonials… | 🔐 admin+ | CRUD; DELETE = despublicar. |
-| GET | /contact-info | 🌐 | Singleton (se crea vacío si no existe). |
-| PUT | /contact-info | 🔐 admin+ | Actualizar singleton. |
+| Método                                     | Ruta                      | Acceso    | Descripción                                                                               |
+| ------------------------------------------ | ------------------------- | --------- | ----------------------------------------------------------------------------------------- |
+| GET                                        | /content                  | 🌐        | Contenido por claves. Query `prefix` (ej. `home.`) → `{ key: { value, image, type } }`.   |
+| PUT                                        | /content/:key             | 🔐 admin+ | Upsert. **Lista blanca** en `backend/src/config/contentKeys.js`; clave desconocida → 400. |
+| GET                                        | /process-steps            | 🌐        | Etapas activas, orden asc.                                                                |
+| GET                                        | /process-steps/all        | 🔐 admin+ | Todas.                                                                                    |
+| POST                                       | /process-steps            | 🔐 admin+ | Crear.                                                                                    |
+| PUT                                        | /process-steps/:id        | 🔐 admin+ | Actualizar.                                                                               |
+| PATCH                                      | /process-steps/:id/order  | 🔐 admin+ | `{ direction: "up"\|"down" }`.                                                            |
+| PATCH                                      | /process-steps/:id/active | 🔐 admin+ | `{ active }`.                                                                             |
+| GET                                        | /faqs                     | 🌐        | Publicadas.                                                                               |
+| GET                                        | /faqs/all                 | 🔐 admin+ | Todas.                                                                                    |
+| POST / PUT / PATCH publish\|order / DELETE | /faqs…                    | 🔐 admin+ | CRUD; DELETE = despublicar.                                                               |
+| GET                                        | /testimonials             | 🌐        | Publicados.                                                                               |
+| GET                                        | /testimonials/all         | 🔐 admin+ | Todos.                                                                                    |
+| POST / PUT / PATCH publish\|order / DELETE | /testimonials…            | 🔐 admin+ | CRUD; DELETE = despublicar.                                                               |
+| GET                                        | /contact-info             | 🌐        | Singleton (se crea vacío si no existe).                                                   |
+| PUT                                        | /contact-info             | 🔐 admin+ | Actualizar singleton.                                                                     |
 
 **Galería Nosotros:** no hay type `gallery`. Se usan claves `nosotros.galeria.1` … `nosotros.galeria.8` con `type: image` (campo `image` / `value` según uso). Documentado en contentKeys.
 
 **Legales:** claves `legal.privacidad` y `legal.terminos` (richtext). Edición en `/admin/legales` (módulo dedicado; no mezclado con Nosotros). Seed incluye plantilla colombiana con aviso `[REVISAR CON EL CLIENTE ANTES DE PUBLICAR]`.
 
-Seed: `npm run seed:content` (home.*, nosotros.*, legal.*, 8 process-steps, 5 FAQs, ContactInfo placeholder).
+Seed: `npm run seed:content` (home._, nosotros._, legal.\*, 8 process-steps, 5 FAQs, ContactInfo placeholder).
 
 Reglas transversales
-
 
 Validación en servidor para todo body (express-validator o zod); nunca confiar en el cliente.
 Rate limiting: global moderado + estricto en POST /quotes y POST /auth/login.
@@ -155,20 +150,24 @@ Formato:
 ```json
 {
   "success": false,
-  "data": { "fields": { "email": "Ya existe un registro con este correo electrónico. Usa otro valor e intenta de nuevo." } },
+  "data": {
+    "fields": {
+      "email": "Ya existe un registro con este correo electrónico. Usa otro valor e intenta de nuevo."
+    }
+  },
   "message": "Ya existe un registro con este correo electrónico. Usa otro valor e intenta de nuevo."
 }
 ```
 
-| Caso | HTTP | Mensaje (ejemplo) | `data.fields` |
-| --- | --- | --- | --- |
-| Validación express-validator / Mongoose | 400 | Lista de problemas en español | Sí, por campo |
-| Clave duplicada (11000) | 400 | `Ya existe un registro con este {campo}. Usa otro valor e intenta de nuevo.` | Sí (`email`, `slug`, …) |
-| Multer LIMIT_FILE_SIZE (imagen 3MB / adjunto 5MB) | 400 | `La imagen/archivo supera el tamaño máximo permitido (NMB). Reduce su peso e intenta de nuevo.` | No |
-| Multer LIMIT_FILE_COUNT | 400 | `Máximo N archivos por envío. Quita algunos e intenta de nuevo.` | No |
-| Tipo de archivo no permitido | 400 | `Formato no permitido. Usa JPG, PNG o WEBP.` (o PDF en adjuntos) | No |
-| CastError ObjectId | 404 | `El recurso solicitado no existe. Verifica el enlace o selecciona otro elemento.` | No |
-| Body JSON demasiado grande | 413 | `El contenido enviado es demasiado grande. Reduce el tamaño…` | No |
-| Sin red / timeout (frontend) | — | `No hay conexión con el servidor. Verifica tu internet e intenta de nuevo.` | — |
+| Caso                                              | HTTP | Mensaje (ejemplo)                                                                               | `data.fields`           |
+| ------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------- | ----------------------- |
+| Validación express-validator / Mongoose           | 400  | Lista de problemas en español                                                                   | Sí, por campo           |
+| Clave duplicada (11000)                           | 400  | `Ya existe un registro con este {campo}. Usa otro valor e intenta de nuevo.`                    | Sí (`email`, `slug`, …) |
+| Multer LIMIT_FILE_SIZE (imagen 7MB / adjunto 5MB) | 400  | `La imagen/archivo supera el tamaño máximo permitido (NMB). Reduce su peso e intenta de nuevo.` | No                      |
+| Multer LIMIT_FILE_COUNT 7MB                       | 400  | `Máximo N archivos por envío. Quita algunos e intenta de nuevo.`                                | No                      |
+| Tipo de archivo no permitido                      | 400  | `Formato no permitido. Usa JPG, PNG o WEBP.` (o PDF en adjuntos)                                | No                      |
+| CastError ObjectId                                | 404  | `El recurso solicitado no existe. Verifica el enlace o selecciona otro elemento.`               | No                      |
+| Body JSON demasiado grande                        | 413  | `El contenido enviado es demasiado grande. Reduce el tamaño…`                                   | No                      |
+| Sin red / timeout (frontend)                      | —    | `No hay conexión con el servidor. Verifica tu internet e intenta de nuevo.`                     | —                       |
 
-Frontend: si hay `data.fields` → error bajo cada campo + foco al primero; toast solo para errores sin campo (red, 5xx, 429). ImageUploader y QuoteForm validan peso/tipo **antes** de enviar y muestran el motivo por archivo (`logo.png — supera 3MB (pesa 4.2MB)`).
+Frontend: si hay `data.fields` → error bajo cada campo + foco al primero; toast solo para errores sin campo (red, 5xx, 429). ImageUploader y QuoteForm validan peso/tipo **antes** de enviar y muestran el motivo por archivo (`logo.png — supera 7MB (pesa 4.2MB)`).

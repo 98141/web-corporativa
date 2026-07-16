@@ -212,19 +212,54 @@
   font-size: var(--text-sm);
 }
 
-/* ——— Process ——— */
-.home-page__process {
+/* ——— Process (marquee) ——— */
+.home-page__process-viewport {
+  --marquee-duration: 40s;
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 2.5rem,
+    #000 calc(100% - 2.5rem),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 2.5rem,
+    #000 calc(100% - 2.5rem),
+    transparent 100%
+  );
+}
+
+.home-page__process-track {
+  display: flex;
+  width: max-content;
+  padding: 0.35rem 0 0.5rem;
+  animation: home-process-marquee var(--marquee-duration) linear infinite;
+}
+
+.home-page__process-viewport:hover .home-page__process-track,
+.home-page__process-viewport:focus-within .home-page__process-track {
+  animation-play-state: paused;
+}
+
+.home-page__process-list {
+  display: flex;
+  flex-shrink: 0;
   list-style: none;
   margin: 0;
-  padding: 0.35rem 0 0.5rem;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(12.5rem, 1fr);
-  gap: var(--space-sm);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
+  padding: 0;
+}
+
+@keyframes home-process-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 .home-page__process-step {
@@ -233,7 +268,10 @@
   display: grid;
   gap: 0.45rem;
   align-content: start;
+  width: 12.5rem;
+  flex-shrink: 0;
   min-height: 9.5rem;
+  margin-inline-end: var(--space-sm);
   padding: 1.1rem 1rem 1.15rem;
   background: var(--color-white);
   border: 1px solid var(--color-border);
@@ -251,8 +289,32 @@
   background: rgba(31, 43, 77, 0.18);
 }
 
-.home-page__process-step:last-child::after {
-  display: none;
+/* Sin animación: vuelve al scroll manual, oculta la copia aria-hidden y la
+   barra de scroll, y muestra el degradado lateral como pista de desplazamiento. */
+@media (prefers-reduced-motion: reduce) {
+  .home-page__process-track {
+    animation: none;
+    padding: 0.35rem 0 0.5rem;
+  }
+
+  .home-page__process-viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .home-page__process-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home-page__process-list[aria-hidden="true"] {
+    display: none;
+  }
+
+  .home-page__process-step:last-child::after {
+    display: none;
+  }
 }
 
 .home-page__process-num {
@@ -635,9 +697,8 @@
     width: 100%;
   }
 
-  .home-page__process {
-    grid-auto-columns: minmax(78vw, 16rem);
-    padding-bottom: 0.35rem;
+  .home-page__process-step {
+    width: min(78vw, 16rem);
   }
 
   .home-page__category-card {

@@ -58,6 +58,19 @@ const BENEFIT_ICONS = [
   </svg>,
 ];
 
+function ProcessStepCard({ step, index, interactive = false }) {
+  return (
+    <li
+      className="home-page__process-step"
+      tabIndex={interactive ? 0 : undefined}
+    >
+      <span className="home-page__process-num">{index + 1}</span>
+      <strong>{step.title}</strong>
+      {step.description ? <p>{step.description}</p> : null}
+    </li>
+  );
+}
+
 function HomeSkeleton({ variant = "cards", count = 3 }) {
   if (variant === "hero") {
     return (
@@ -394,15 +407,29 @@ function HomePage() {
               Pronto publicaremos las etapas del proceso.
             </p>
           ) : (
-            <ol className="home-page__process">
-              {steps.map((step, index) => (
-                <li key={step._id} className="home-page__process-step">
-                  <span className="home-page__process-num">{index + 1}</span>
-                  <strong>{step.title}</strong>
-                  {step.description ? <p>{step.description}</p> : null}
-                </li>
-              ))}
-            </ol>
+            <div className="home-page__process-viewport">
+              <div className="home-page__process-track">
+                <ol className="home-page__process-list">
+                  {steps.map((step, index) => (
+                    <ProcessStepCard
+                      key={step._id}
+                      step={step}
+                      index={index}
+                      interactive
+                    />
+                  ))}
+                </ol>
+                <ol className="home-page__process-list" aria-hidden="true">
+                  {steps.map((step, index) => (
+                    <ProcessStepCard
+                      key={`${step._id}-copy`}
+                      step={step}
+                      index={index}
+                    />
+                  ))}
+                </ol>
+              </div>
+            </div>
           )}
         </div>
       </section>

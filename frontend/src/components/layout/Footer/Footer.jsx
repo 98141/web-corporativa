@@ -66,7 +66,19 @@ function Footer() {
       </div>
 
       <div className="public-footer__legal">
-        <p>© 2026 NAISAD. Todos los derechos reservados.</p>
+        <p className="public-footer__copyright">
+          © 2026 NAISAD. Todos los derechos reservados.
+        </p>
+        <p className="public-footer__credits">
+          Diseño y desarrollo:{" "}
+          <a
+            href="https://armandomora.com.co/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Armando Mora
+          </a>
+        </p>
       </div>
     </footer>
   );
