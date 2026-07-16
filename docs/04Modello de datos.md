@@ -20,7 +20,7 @@ js{
   lastLogin:    { type: Date }
 }
 
-Category — 🔜 (Sprint 3)
+Category — 🔧 (mínimo Sprint 2 en código; campos completos Sprint 3 — D-016)
 
 js{
   name:        { type: String, required: true },
@@ -34,7 +34,7 @@ js{
 
 Seed inicial: cuidado-del-hogar, cuidado-de-la-ropa, cuidado-personal.
 
-Product — 🔜 (Sprint 3)
+Product — 🔧 (campos completos Sprint 3; base mínima ya en Sprint 2 — D-016)
 
 js{
   name:                 { type: String, required: true },
@@ -71,7 +71,7 @@ js{
 
 Seed: maquila, marca privada, envasado y etiquetado, personalización de producto, asesoría de producto y empaque.
 
-QuoteRequest — 🔜 (Sprint 2) — ⭐ colección central del negocio
+QuoteRequest — ✅ (Sprint 2) — ⭐ colección central del negocio
 
 js{
   contact: {

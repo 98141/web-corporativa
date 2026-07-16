@@ -18,6 +18,17 @@ async function listUsers(req, res, next) {
   }
 }
 
+async function listAssignees(req, res, next) {
+  try {
+    const users = await User.find({ active: true })
+      .select("name email role active")
+      .sort({ name: 1 });
+    return success(res, users, "Usuarios activos obtenidos correctamente");
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function createUser(req, res, next) {
   try {
     const { name, email, password, role } = req.body;
@@ -150,6 +161,7 @@ async function toggleActive(req, res, next) {
 
 module.exports = {
   listUsers,
+  listAssignees,
   createUser,
   updateUser,
   updatePassword,

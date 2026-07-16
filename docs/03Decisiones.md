@@ -25,6 +25,7 @@ Cada decisión importante del proyecto queda registrada aquí con su motivo. For
 | D-013 | Modelo comercial: desarrollo $7.000.000 COP en 2 pagos (50/50); hosting + dominio $600.000 COP anual; mantenimiento anual o a convenir (independiente del desarrollo); capacitación de ciberseguridad incluida sin costo. | Acordado en la propuesta comercial enviada al cliente. | 15/07/2026 | Vigente |
 | D-014 | La documentación vive en /docs dentro del repo + PROJECT_CONTEXT.md en la raíz. 04-modelo-de-datos.md y 05-api.md se actualizan al cierre de cada sprint. | Cursor/Claude leen el contexto directamente del repo; las decisiones no se rediscuten; sirve como evidencia de entregables. | 15/07/2026 | Vigente |
 | D-015 | La ruta `/admin/design-system` se mantiene como referencia interna de tokens y tipografías, protegida solo para superadmin. | Sirve para validar el sistema visual del panel sin exponerla a admin/asesor; no forma parte del producto final orientado al cliente. | 15/07/2026 | Vigente |
+| D-016 | En Sprint 2 se crean modelos mínimos de Category `{ name, slug, active }` y Product `{ name, slug, category, published }` + seed `npm run seed:catalog`, para que QuoteRequest y el formulario público puedan referenciar catálogo antes del CMS completo. | Category/Product completos son del Sprint 3; adelantar solo campos estables evita bloquear cotizaciones y permite extender el modelo después sin romper referencias. | 15/07/2026 | Vigente |
 
 Plantilla para nuevas decisiones
 

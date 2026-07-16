@@ -120,9 +120,12 @@ En caso de error:
 
 * `/admin/login` — Inicio de sesión.
 * `/admin` — Dashboard.
-* `/admin/*` — Módulos administrativos de los siguientes sprints.
+* `/admin/solicitudes` — Bandeja de cotizaciones (todos los roles).
+* `/admin/solicitudes/:id` — Detalle / gestión de una solicitud.
+* `/admin/usuarios` — CRUD usuarios (solo superadmin; Sprint 1).
+* `/admin/*` — Resto de módulos en sprints siguientes.
 
-Las rutas administrativas deben quedar protegidas una vez se implemente la autenticación.
+Las rutas administrativas están protegidas (JWT + roles).
 
 ## 10. Identidad visual
 
@@ -182,14 +185,11 @@ El frontend y backend funcionan como aplicaciones independientes.
 
 ## 13. Estado actual
 
-* La estructura inicial del frontend está creada.
-* La estructura inicial del backend está creada.
-* El frontend levanta correctamente con Vite.
-* El backend levanta correctamente con Express.
-* Las dependencias de ambos proyectos ya están instaladas.
-* Las versiones actualmente instaladas deben conservarse.
-* El desarrollo debe continuar sobre el código existente.
-* No se debe volver a inicializar React, Vite, Node o Express.
+* Sprint 0–1 cerrados (auth, usuarios, layout admin).
+* Sprint 2 cerrado: cotizaciones (público + panel `/admin/solicitudes`).
+* Estructura real: `frontend/` + `backend/` (no `client/`/`server/`).
+* No reconstruir lo ya entregado; no reinicializar React/Vite/Node/Express.
+* Docs: `/docs` + este archivo. Siguiente: Sprint 3 (catálogo CMS).
 
 ## 14. Variables de entorno previstas
 

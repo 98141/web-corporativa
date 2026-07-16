@@ -1,0 +1,25 @@
+.whatsapp-button {
+  position: fixed;
+  right: var(--space-md);
+  bottom: var(--space-md);
+  z-index: 950;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--color-whatsapp);
+  color: var(--color-white);
+  box-shadow: var(--shadow-md);
+  transition: background-color var(--transition-base), transform var(--transition-base);
+}
+
+.whatsapp-button:hover {
+  background: var(--color-whatsapp-dark);
+  transform: translateY(-2px);
+}
+
+.whatsapp-button svg {
+  width: 1.7rem;
+  height: 1.7rem;
+}

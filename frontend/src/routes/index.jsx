@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes, useOutletContext } from "react-router-dom";
 import AdminLayout from "../layouts/AdminLayout";
+import PublicLayout from "../layouts/PublicLayout";
 import ProtectedRoute from "./ProtectedRoute";
 import PlaceholderPage from "../pages/admin/PlaceholderPage";
 
@@ -8,22 +9,41 @@ const LoginPage = lazy(() => import("../pages/admin/LoginPage"));
 const DashboardPage = lazy(() => import("../pages/admin/DashboardPage"));
 const UsersPage = lazy(() => import("../pages/admin/UsersPage"));
 const DesignSystemPage = lazy(() => import("../pages/admin/DesignSystemPage"));
+const QuotesPage = lazy(() => import("../pages/admin/QuotesPage"));
+const QuoteDetailPage = lazy(() => import("../pages/admin/QuoteDetailPage"));
+
+const HomePage = lazy(() => import("../pages/public/HomePage"));
+const AboutPage = lazy(() => import("../pages/public/AboutPage"));
+const SolutionsPage = lazy(() => import("../pages/public/SolutionsPage"));
+const ProductsPage = lazy(() => import("../pages/public/ProductsPage"));
+const ProcessPage = lazy(() => import("../pages/public/ProcessPage"));
+const ContactPage = lazy(() => import("../pages/public/ContactPage"));
+const FaqPage = lazy(() => import("../pages/public/FaqPage"));
+const PrivacyPage = lazy(() => import("../pages/public/PrivacyPage"));
+const TermsPage = lazy(() => import("../pages/public/TermsPage"));
+const NotFoundPage = lazy(() => import("../pages/public/NotFoundPage"));
+
+function QuotesPageWithStats() {
+  const { refreshQuoteStats } = useOutletContext() || {};
+  return <QuotesPage onStatsChange={() => refreshQuoteStats?.()} />;
+}
+
+function QuoteDetailWithStats() {
+  const { refreshQuoteStats } = useOutletContext() || {};
+  return <QuoteDetailPage onStatsChange={() => refreshQuoteStats?.()} />;
+}
 
 function AppRoutes() {
   return (
     <Suspense fallback={null}>
       <Routes>
-        <Route path="/" element={<Navigate to="/admin/login" replace />} />
-
         <Route path="/admin/login" element={<LoginPage />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<DashboardPage />} />
-            <Route
-              path="solicitudes"
-              element={<PlaceholderPage title="Solicitudes" />}
-            />
+            <Route path="solicitudes" element={<QuotesPageWithStats />} />
+            <Route path="solicitudes/:id" element={<QuoteDetailWithStats />} />
 
             <Route element={<ProtectedRoute roles={["superadmin", "admin"]} />}>
               <Route
@@ -51,7 +71,21 @@ function AppRoutes() {
           </Route>
         </Route>
 
-        <Route path="*" element={<Navigate to="/admin/login" replace />} />
+        <Route element={<PublicLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="nosotros" element={<AboutPage />} />
+          <Route path="soluciones" element={<SolutionsPage />} />
+          <Route path="soluciones/:slug" element={<SolutionsPage />} />
+          <Route path="productos" element={<ProductsPage />} />
+          <Route path="productos/:categoria" element={<ProductsPage />} />
+          <Route path="producto/:slug" element={<ProductsPage />} />
+          <Route path="proceso-de-maquila" element={<ProcessPage />} />
+          <Route path="contacto" element={<ContactPage />} />
+          <Route path="preguntas-frecuentes" element={<FaqPage />} />
+          <Route path="politica-de-privacidad" element={<PrivacyPage />} />
+          <Route path="terminos" element={<TermsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
       </Routes>
     </Suspense>
   );

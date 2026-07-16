@@ -1,0 +1,11 @@
+.public-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    linear-gradient(180deg, var(--color-white) 0%, var(--color-light) 55%, #eef2f7 100%);
+}
+
+.public-layout__main {
+  flex: 1;
+}

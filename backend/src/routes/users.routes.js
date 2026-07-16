@@ -9,6 +9,7 @@ const {
 } = require("../validators/users.validators");
 const {
   listUsers,
+  listAssignees,
   createUser,
   updateUser,
   updatePassword,
@@ -16,6 +17,13 @@ const {
 } = require("../controllers/users.controller");
 
 const router = express.Router();
+
+router.get(
+  "/assignees",
+  auth,
+  authorize("admin", "superadmin"),
+  listAssignees
+);
 
 router.use(auth, authorize("superadmin"));
 

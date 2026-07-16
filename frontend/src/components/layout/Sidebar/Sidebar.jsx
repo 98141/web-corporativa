@@ -3,7 +3,7 @@ import { useAuth } from "../../../context/AuthContext";
 import NavIcon from "./NavIcon";
 import "./Sidebar.css";
 
-function Sidebar({ open = false, onNavigate }) {
+function Sidebar({ open = false, onNavigate, newQuotesCount = 0 }) {
   const { hasRole } = useAuth();
 
   const links = [
@@ -19,35 +19,31 @@ function Sidebar({ open = false, onNavigate }) {
       label: "Solicitudes",
       icon: "quotes",
       visible: true,
-      placeholder: true,
+      badge: newQuotesCount,
     },
     {
       to: "/admin/productos",
       label: "Productos",
       icon: "products",
       visible: hasRole("superadmin", "admin"),
-      placeholder: true,
     },
     {
       to: "/admin/categorias",
       label: "Categorías",
       icon: "categories",
       visible: hasRole("superadmin", "admin"),
-      placeholder: true,
     },
     {
       to: "/admin/servicios",
       label: "Servicios",
       icon: "services",
       visible: hasRole("superadmin", "admin"),
-      placeholder: true,
     },
     {
       to: "/admin/contenido",
       label: "Contenido",
       icon: "content",
       visible: hasRole("superadmin", "admin"),
-      placeholder: true,
     },
     {
       to: "/admin/usuarios",
@@ -87,7 +83,10 @@ function Sidebar({ open = false, onNavigate }) {
               onClick={onNavigate}
             >
               <NavIcon name={link.icon} />
-              <span>{link.label}</span>
+              <span className="admin-sidebar__label">{link.label}</span>
+              {link.badge > 0 ? (
+                <span className="admin-sidebar__badge">{link.badge}</span>
+              ) : null}
             </NavLink>
           ))}
       </nav>

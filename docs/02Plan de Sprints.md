@@ -30,11 +30,11 @@ MóduloSuperadminAdminAsesorUsuarios✔✖✖Contenido (institucional, inicio, c
 Cierre: un asesor recibe 403 en endpoints de contenido; contraseñas hasheadas; sesión persiste al recargar.
 
 
-Sprint 2 — Módulo de cotizaciones (1.5 semanas)
+Sprint 2 — Módulo de cotizaciones (1.5 semanas) — ✅ cerrado 15/07/2026
 
 El corazón del negocio. QuoteRequest completo, endpoint público con validación + rate limiting, adjuntos (multer), correo de notificación (Nodemailer), bandeja admin con filtros/búsqueda/paginación, cambio de estado con historial, notas internas, exportación CSV/Excel, componente QuoteForm embebido en /contacto#cotizacion con preselección de producto por query param.
 
-Cierre: flujo completo visitante → BD → correo → panel → gestión, verificado en móvil y escritorio.
+Cierre: flujo completo visitante → BD → correo → panel → gestión, verificado (API e2e + build frontend). Category/Product mínimos (D-016) para no bloquear referencias.
 
 
 Sprint 3 — Catálogo: categorías, productos y servicios (1.5 semanas)

@@ -34,3 +34,33 @@
   color: var(--color-gray);
   font-size: var(--text-sm);
 }
+
+.admin-dashboard__tile--link {
+  text-decoration: none;
+  transition: border-color var(--transition-base), transform var(--transition-base);
+}
+
+.admin-dashboard__tile--link:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+.admin-dashboard__tile--link span {
+  display: inline-block;
+  margin-top: 0.55rem;
+  color: var(--color-primary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.admin-dashboard__metric {
+  margin: 0.35rem 0 0 !important;
+  color: var(--color-secondary) !important;
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl) !important;
+  font-weight: 800;
+}
+
+.admin-dashboard__tile--muted {
+  opacity: 0.75;
+}

@@ -11,7 +11,8 @@
 }
 
 .ui-field__input,
-.ui-field__select {
+.ui-field__select,
+.ui-field__textarea {
   width: 100%;
   min-height: 2.75rem;
   padding: 0.65rem 0.85rem;
@@ -21,8 +22,15 @@
   color: var(--color-dark);
 }
 
+.ui-field__textarea {
+  min-height: 8rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+
 .ui-field__input:focus,
-.ui-field__select:focus {
+.ui-field__select:focus,
+.ui-field__textarea:focus {
   border-color: var(--color-primary);
 }
 

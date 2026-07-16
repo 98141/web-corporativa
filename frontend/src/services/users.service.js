@@ -5,6 +5,11 @@ export async function listUsersRequest() {
   return data;
 }
 
+export async function listAssigneesRequest(options = {}) {
+  const { data } = await api.get("/users/assignees", options);
+  return data;
+}
+
 export async function createUserRequest(payload) {
   const { data } = await api.post("/users", payload);
   return data;

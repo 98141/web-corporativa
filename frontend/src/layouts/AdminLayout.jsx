@@ -1,14 +1,29 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "../components/layout/Sidebar/Sidebar";
 import Button from "../components/common/Button/Button";
 import { useAuth } from "../context/AuthContext";
+import { getQuoteStatsRequest } from "../services/quotes.service";
 import "./AdminLayout.css";
 
 function AdminLayout() {
   const { user, roleLabel, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [newQuotesCount, setNewQuotesCount] = useState(0);
+
+  const refreshStats = useCallback(async () => {
+    try {
+      const response = await getQuoteStatsRequest({ skipLoading: true });
+      setNewQuotesCount(response.data?.byStatus?.nueva || 0);
+    } catch {
+      // no bloquear el panel
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshStats();
+  }, [refreshStats]);
 
   return (
     <div className="admin-shell">
@@ -18,7 +33,11 @@ function AdminLayout() {
         aria-hidden={!menuOpen}
       />
 
-      <Sidebar open={menuOpen} onNavigate={() => setMenuOpen(false)} />
+      <Sidebar
+        open={menuOpen}
+        onNavigate={() => setMenuOpen(false)}
+        newQuotesCount={newQuotesCount}
+      />
 
       <div className="admin-shell__main">
         <header className="admin-shell__header">
@@ -51,7 +70,7 @@ function AdminLayout() {
         </header>
 
         <main className="admin-shell__content">
-          <Outlet />
+          <Outlet context={{ refreshQuoteStats: refreshStats }} />
         </main>
       </div>
 

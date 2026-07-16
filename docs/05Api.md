@@ -25,9 +25,7 @@ MétodoRutaAccesoDescripción
 POST/auth/login🌐Body { email, password } → { token, user }. Rate limit: 5 intentos/IP cada 15 min. Errores de credenciales o usuario inactivo → 401 "Credenciales incorrectas".
 GET/auth/me🔐 todosUsuario actual desde el token. Sin token/inválido/expirado/inactivo → 401 "Sesión inválida o expirada".
 
-Usuarios — ✅ (Sprint 1)
-
-Todas las rutas: auth + authorize('superadmin'). Password: mín. 8 caracteres con letras y números. Protecciones: no auto-desactivarse; no cambiarse el propio rol; no desactivar/degradar al último superadmin activo.
+GET /users/assignees 🔐 admin+ — listado ligero de usuarios activos (para filtros/asignación de cotizaciones, Sprint 2).
 
 MétodoRutaAccesoDescripción
 GET/users🔐 superadminListar todos (sin passwordHash), orden createdAt desc
@@ -36,19 +34,31 @@ PUT/users/:id🔐 superadminEditar name, email, role (sin contraseña)
 PATCH/users/:id/password🔐 superadminCambiar contraseña { password }
 PATCH/users/:id/active🔐 superadminActivar/desactivar (sin DELETE)
 
-Cotizaciones — 🔜 (Sprint 2) ⭐
+Cotizaciones — ✅ (Sprint 2) ⭐
 
-MétodoRutaAccesoDescripciónPOST/quotes🌐 (rate limit)Crear solicitud. Valida consentimientos = true. Envía correo de notificación. Acepta multipart/form-data con adjuntosGET/quotes🔐 todosListar. Query: status, search (nombre/empresa/producto), page, limit, from, toGET/quotes/:id🔐 todosDetalle completo con populate de categoría/producto/asignadoPATCH/quotes/:id/status🔐 todosCambiar estado { status } → registra en historyPOST/quotes/:id/notes🔐 todosAgregar nota interna { text }PATCH/quotes/:id/assign🔐 admin+Asignar responsable { userId }GET/quotes/export🔐 admin+Exportar CSV con filtros actualesGET/quotes/stats🔐 todosConteos por estado y del mes (dashboard)
+Método | Ruta | Acceso | Descripción
+| --- | --- | --- | --- |
+| POST | /quotes | 🌐 rate limit | Crear solicitud + adjuntos + correo async |
+| GET | /quotes | 🔐 todos | Listar con filtros, búsqueda y paginación `{ items, total, page, pages }` |
+| GET | /quotes/stats | 🔐 todos | Conteos por estado + total del mes |
+| GET | /quotes/export | 🔐 admin+ | CSV UTF-8 BOM con filtros del listado |
+| GET | /quotes/:id | 🔐 todos | Detalle populado (notas, historial, asignado) |
+| PATCH | /quotes/:id/status | 🔐 todos | Cambiar estado + history |
+| POST | /quotes/:id/notes | 🔐 todos | Nota interna (máx. 1000) |
+| PATCH | /quotes/:id/assign | 🔐 admin+ | Asignar responsable activo |
+| GET | /quotes/:id/attachments/:index | 🔐 todos | Descarga segura del adjunto |
 
 Sin DELETE: las solicitudes nunca se eliminan (ver 04-modelo-de-datos).
 
-Categorías — 🔜 (Sprint 3)
+Categorías — 🔧 (lectura mínima Sprint 2 / CRUD Sprint 3) — D-016
 
-MétodoRutaAccesoDescripciónGET/categories🌐Solo activas, ordenadas (público)GET/categories/all🔐 admin+Todas, incluidas inactivasPOST/categories🔐 admin+CrearPUT/categories/:id🔐 admin+EditarPATCH/categories/:id/order🔐 admin+ReordenarPATCH/categories/:id/active🔐 admin+Activar/desactivar
+GET /categories 🌐 ✅ Solo activas (versión mínima).
+CRUD admin 🔜 Sprint 3.
 
-Productos — 🔜 (Sprint 3)
+Productos — 🔧 (lectura mínima Sprint 2 / CRUD Sprint 3) — D-016
 
-MétodoRutaAccesoDescripciónGET/products🌐Publicados. Query: category (slug), featured, tagGET/products/slug/:slug🌐Ficha pública por slugGET/products/all🔐 admin+Todos, incluidos borradoresPOST/products🔐 admin+Crear (multipart para imágenes)PUT/products/:id🔐 admin+EditarPATCH/products/:id/publish🔐 admin+Publicar/despublicarPATCH/products/:id/order🔐 admin+ReordenarDELETE/products/:id🔐 admin+Borrado lógico
+GET /products 🌐 ✅ Publicados. Query: category (slug). Respuesta mínima: name + slug.
+Resto (ficha, CRUD admin, publish/order) 🔜 Sprint 3.
 
 Servicios — 🔜 (Sprint 3)
 

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import "./Button.css";
 
 function Button({
@@ -8,6 +9,9 @@ function Button({
   className = "",
   disabled = false,
   loading = false,
+  to,
+  href,
+  as,
   ...props
 }) {
   const classes = [
@@ -20,16 +24,36 @@ function Button({
     .filter(Boolean)
     .join(" ");
 
+  const content = loading ? "Cargando..." : children;
+
+  if (to) {
+    return (
+      <Link to={to} className={classes} aria-disabled={disabled || loading || undefined} {...props}>
+        {content}
+      </Link>
+    );
+  }
+
+  if (href || as === "a") {
+    return (
+      <a href={href} className={classes} aria-disabled={disabled || loading || undefined} {...props}>
+        {content}
+      </a>
+    );
+  }
+
+  const Component = as || "button";
+
   return (
-    <button
-      type={type}
+    <Component
+      type={Component === "button" ? type : undefined}
       className={classes}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...props}
     >
-      {loading ? "Cargando..." : children}
-    </button>
+      {content}
+    </Component>
   );
 }
 
