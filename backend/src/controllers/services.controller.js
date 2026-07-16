@@ -2,7 +2,7 @@ const Service = require("../models/Service");
 const { success, fail } = require("../utils/apiResponse");
 const { sanitizeString, parseBoolean } = require("../utils/sanitize");
 const { moveByDirection } = require("../utils/reorder");
-const { ensureUniqueSlug, slugify } = require("../utils/slugify");
+const { ensureUniqueSlug, claimExplicitSlug } = require("../utils/slugify");
 const { cleanStringArray } = require("../validators/catalog.validators");
 
 function escapeRegex(value) {
@@ -43,10 +43,11 @@ async function applyServiceBody(service, body, { isCreate = false } = {}) {
   }
 
   if (body.slug !== undefined && body.slug !== "") {
-    service.slug = await ensureUniqueSlug(
+    service.slug = await claimExplicitSlug(
       Service,
-      slugify(body.slug),
-      service._id
+      body.slug,
+      service._id,
+      "servicio"
     );
   } else if (isCreate && !service.slug) {
     service.slug = await ensureUniqueSlug(Service, service.name);
@@ -154,8 +155,20 @@ async function createService(req, res, next) {
 
     return success(res, service, "Servicio creado correctamente", 201);
   } catch (error) {
+    if (error.statusCode === 400) {
+      return fail(res, error.message, 400, error.data || null);
+    }
     if (error.code === 11000) {
-      return fail(res, "Ya existe un servicio con ese slug", 400);
+      return fail(
+        res,
+        "Ya existe un servicio con ese slug. Usa otro valor e intenta de nuevo.",
+        400,
+        {
+          fields: {
+            slug: "Ya existe un servicio con ese slug. Usa otro valor e intenta de nuevo.",
+          },
+        }
+      );
     }
     return next(error);
   }
@@ -177,8 +190,20 @@ async function updateService(req, res, next) {
 
     return success(res, service, "Servicio actualizado correctamente");
   } catch (error) {
+    if (error.statusCode === 400) {
+      return fail(res, error.message, 400, error.data || null);
+    }
     if (error.code === 11000) {
-      return fail(res, "Ya existe un servicio con ese slug", 400);
+      return fail(
+        res,
+        "Ya existe un servicio con ese slug. Usa otro valor e intenta de nuevo.",
+        400,
+        {
+          fields: {
+            slug: "Ya existe un servicio con ese slug. Usa otro valor e intenta de nuevo.",
+          },
+        }
+      );
     }
     return next(error);
   }

@@ -78,6 +78,9 @@ const productSchema = new mongoose.Schema(
 );
 
 productSchema.index({ category: 1, published: 1, order: 1 });
+productSchema.index({ published: 1, deleted: 1, category: 1, order: 1 });
+productSchema.index({ published: 1, deleted: 1, featured: 1, order: 1 });
+productSchema.index({ slug: 1, published: 1, deleted: 1 });
 
 productSchema.pre("validate", async function generateSlug() {
   if (!this.slug && this.name) {

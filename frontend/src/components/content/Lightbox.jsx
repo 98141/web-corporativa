@@ -1,8 +1,11 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { resolveMediaUrl } from "../../utils/mediaUrl";
 import "./Lightbox.css";
 
 function Lightbox({ src, alt = "", onClose }) {
+  const closeRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
   const handleBackdrop = useCallback(
     (event) => {
       if (event.target === event.currentTarget) {
@@ -13,9 +16,19 @@ function Lightbox({ src, alt = "", onClose }) {
   );
 
   useEffect(() => {
+    previousFocusRef.current = document.activeElement;
+    closeRef.current?.focus();
+
     function onKeyDown(event) {
       if (event.key === "Escape") {
         onClose();
+        return;
+      }
+
+      // Trampa de foco básica (solo el botón cerrar es interactivo)
+      if (event.key === "Tab") {
+        event.preventDefault();
+        closeRef.current?.focus();
       }
     }
 
@@ -24,6 +37,12 @@ function Lightbox({ src, alt = "", onClose }) {
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKeyDown);
+      if (
+        previousFocusRef.current &&
+        typeof previousFocusRef.current.focus === "function"
+      ) {
+        previousFocusRef.current.focus();
+      }
     };
   }, [onClose]);
 
@@ -40,6 +59,7 @@ function Lightbox({ src, alt = "", onClose }) {
       onClick={handleBackdrop}
     >
       <button
+        ref={closeRef}
         type="button"
         className="lightbox__close"
         aria-label="Cerrar"
@@ -51,6 +71,8 @@ function Lightbox({ src, alt = "", onClose }) {
         className="lightbox__image"
         src={resolveMediaUrl(src)}
         alt={alt}
+        loading="eager"
+        decoding="async"
       />
     </div>
   );

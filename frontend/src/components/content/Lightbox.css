@@ -33,3 +33,9 @@
 .lightbox__close:hover {
   background: rgba(255, 255, 255, 0.22);
 }
+
+.lightbox__close:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  background: rgba(255, 255, 255, 0.22);
+}

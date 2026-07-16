@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Button from "../../components/common/Button/Button";
-import Seo from "../../components/seo/Seo";
+import Seo, { truncateMeta, resolveOgImage } from "../../components/seo/Seo";
+import JsonLd from "../../components/seo/JsonLd";
 import CatalogMedia, { ProductCard } from "../../components/catalog/CatalogMedia";
 import {
   CatalogEmpty,
@@ -74,7 +75,11 @@ function ProductDetailPage() {
   if (!loading && notFound) {
     return (
       <div className="catalog-page">
-        <Seo title="Producto no encontrado" path={`/producto/${slug}`} />
+        <Seo
+          title="Producto no encontrado"
+          path={`/producto/${slug}`}
+          noIndex
+        />
         <section className="catalog-page__hero">
           <div className="container">
             <h1>Producto no disponible</h1>
@@ -94,17 +99,48 @@ function ProductDetailPage() {
     );
   }
 
+  const seoTitle = product?.seo?.title || product?.name;
+  const seoDescription = truncateMeta(
+    product?.seo?.description ||
+      product?.shortDesc ||
+      "Ficha de producto de maquila Industrias Naisad."
+  );
+  const primaryImage = images[0] || product?.image || "";
+
+  const productJsonLd =
+    product && !loading && !error
+      ? {
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: product.name,
+          description: seoDescription,
+          image: primaryImage ? resolveOgImage(primaryImage) : undefined,
+          brand: {
+            "@type": "Brand",
+            name: "Industrias Naisad",
+          },
+          category: product.category?.name || undefined,
+        }
+      : null;
+
+  if (productJsonLd) {
+    Object.keys(productJsonLd).forEach((key) => {
+      if (productJsonLd[key] === undefined) {
+        delete productJsonLd[key];
+      }
+    });
+  }
+
   return (
     <div className="catalog-page">
       <Seo
-        title={product?.seo?.title || product?.name}
-        description={
-          product?.seo?.description ||
-          product?.shortDesc ||
-          "Ficha de producto de maquila Industrias Naisad."
-        }
+        title={seoTitle}
+        description={seoDescription}
         path={`/producto/${slug}`}
+        image={primaryImage}
+        type="product"
       />
+      <JsonLd id="product" data={productJsonLd} />
 
       <section className="product-detail">
         <div className="container">
@@ -121,6 +157,8 @@ function ProductDetailPage() {
                     src={images[activeImage] || images[0] || ""}
                     alt={product.name}
                     ratio="1/1"
+                    loading="eager"
+                    fetchPriority="high"
                   />
                   {images.length > 1 ? (
                     <div className="product-detail__thumbs">
@@ -132,11 +170,15 @@ function ProductDetailPage() {
                             index === activeImage ? "is-active" : ""
                           }`}
                           onClick={() => setActiveImage(index)}
-                          aria-label={`Ver imagen ${index + 1}`}
+                          aria-label={`Ver imagen ${index + 1} de ${product.name}`}
                         >
                           <img
                             src={resolveMediaUrl(toThumbPath(image) || image)}
-                            alt=""
+                            alt={`${product.name} — imagen ${index + 1}`}
+                            width={96}
+                            height={96}
+                            loading="lazy"
+                            decoding="async"
                             onError={(event) => {
                               event.currentTarget.src = resolveMediaUrl(image);
                             }}

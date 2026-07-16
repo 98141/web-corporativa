@@ -6,6 +6,7 @@ const {
   updateFaqValidators,
   orderDirectionValidators,
   publishValidators,
+  idParamValidators,
 } = require("../validators/content.validators");
 const {
   listPublishedFaqs,
@@ -38,6 +39,6 @@ router.patch(
   validate,
   updateFaqOrder
 );
-router.delete("/:id", ...adminOnly, deleteFaq);
+router.delete("/:id", ...adminOnly, idParamValidators, validate, deleteFaq);
 
 module.exports = router;

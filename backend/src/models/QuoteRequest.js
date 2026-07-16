@@ -99,6 +99,7 @@ const quoteRequestSchema = new mongoose.Schema(
 );
 
 quoteRequestSchema.index({ status: 1, createdAt: -1 });
+quoteRequestSchema.index({ createdAt: -1 });
 quoteRequestSchema.index({ "contact.name": "text", "contact.company": "text" });
 
 quoteRequestSchema.statics.STATUS_VALUES = STATUS_VALUES;

@@ -170,8 +170,12 @@ const listProductsQuery = [
   query("published").optional().isIn(["true", "false", "1", "0"]),
 ];
 
+const idParamValidators = [mongoIdParam];
+
 module.exports = {
   cleanStringArray,
+  mongoIdParam,
+  idParamValidators,
   orderDirectionValidators,
   publishValidators,
   featureValidators,

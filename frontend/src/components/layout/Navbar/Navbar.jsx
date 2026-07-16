@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import Button from "../../common/Button/Button";
-import logoNaisad from "../../../assets/logo_naisad.png";
+import logoNaisad from "../../../assets/logo_naisad_nav.webp";
 import "./Navbar.css";
 
 const NAV_LINKS = [
@@ -57,7 +57,15 @@ function Navbar() {
     <header className={`public-navbar ${scrolled ? "public-navbar--scrolled" : ""}`}>
       <div className="public-navbar__inner container">
         <Link to="/" className="public-navbar__brand" onClick={closeMenu}>
-          <img src={logoNaisad} alt="Industrias Naisad" className="public-navbar__logo" />
+          <img
+            src={logoNaisad}
+            alt="Industrias Naisad"
+            className="public-navbar__logo"
+            width={140}
+            height={40}
+            loading="eager"
+            decoding="async"
+          />
         </Link>
 
         <nav className="public-navbar__desktop" aria-label="Navegación principal">
@@ -104,7 +112,15 @@ function Navbar() {
         aria-hidden={!menuOpen}
       >
         <div className="public-navbar__drawer-head">
-          <img src={logoNaisad} alt="" className="public-navbar__logo" />
+          <img
+            src={logoNaisad}
+            alt=""
+            className="public-navbar__logo"
+            width={140}
+            height={40}
+            loading="lazy"
+            decoding="async"
+          />
           <button
             type="button"
             className="public-navbar__close"

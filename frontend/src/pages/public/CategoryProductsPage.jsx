@@ -78,7 +78,11 @@ function CategoryProductsPage() {
   if (!loading && notFound) {
     return (
       <div className="catalog-page">
-        <Seo title="Categoría no encontrada" path={`/productos/${categoria}`} />
+        <Seo
+          title="Categoría no encontrada"
+          path={`/productos/${categoria}`}
+          noIndex
+        />
         <section className="catalog-page__hero">
           <div className="container">
             <h1>Categoría no disponible</h1>
@@ -104,13 +108,14 @@ function CategoryProductsPage() {
   return (
     <div className="catalog-page">
       <Seo
-        title={category?.name || "Productos"}
+        title={category?.seo?.title || category?.name || "Productos"}
         description={
           category?.seo?.description ||
           category?.description ||
           "Productos de maquila Industrias Naisad."
         }
         path={`/productos/${categoria}`}
+        image={category?.image || ""}
       />
 
       <section className="catalog-page__hero">

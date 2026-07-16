@@ -90,6 +90,7 @@ function ProductsPage() {
                     src={category.image}
                     alt={category.name}
                     ratio="16/10"
+                    preferThumb
                   />
                   <div className="catalog-category-card__body">
                     <h2>{category.name}</h2>

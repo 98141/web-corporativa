@@ -9,6 +9,7 @@ function NotFoundPage() {
       <Seo
         title="Página no encontrada"
         description="El contenido solicitado no existe."
+        noIndex
       />
       <div className="container not-found__inner">
         <p className="not-found__code">404</p>

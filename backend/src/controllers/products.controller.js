@@ -3,7 +3,7 @@ const Product = require("../models/Product");
 const { success, fail } = require("../utils/apiResponse");
 const { sanitizeString, parseBoolean } = require("../utils/sanitize");
 const { moveByDirection } = require("../utils/reorder");
-const { ensureUniqueSlug, slugify } = require("../utils/slugify");
+const { ensureUniqueSlug, claimExplicitSlug } = require("../utils/slugify");
 const { cleanStringArray } = require("../validators/catalog.validators");
 
 function escapeRegex(value) {
@@ -65,10 +65,11 @@ async function applyProductBody(product, body, { isCreate = false } = {}) {
   }
 
   if (body.slug !== undefined && body.slug !== "") {
-    product.slug = await ensureUniqueSlug(
+    product.slug = await claimExplicitSlug(
       Product,
-      slugify(body.slug),
-      product._id
+      body.slug,
+      product._id,
+      "producto"
     );
   } else if (isCreate && !product.slug) {
     product.slug = await ensureUniqueSlug(Product, product.name);
@@ -238,10 +239,19 @@ async function createProduct(req, res, next) {
     return success(res, product, "Producto creado correctamente", 201);
   } catch (error) {
     if (error.statusCode === 400) {
-      return fail(res, error.message, 400);
+      return fail(res, error.message, 400, error.data || null);
     }
     if (error.code === 11000) {
-      return fail(res, "Ya existe un producto con ese slug", 400);
+      return fail(
+        res,
+        "Ya existe un producto con ese slug. Usa otro valor e intenta de nuevo.",
+        400,
+        {
+          fields: {
+            slug: "Ya existe un producto con ese slug. Usa otro valor e intenta de nuevo.",
+          },
+        }
+      );
     }
     return next(error);
   }
@@ -265,10 +275,19 @@ async function updateProduct(req, res, next) {
     return success(res, product, "Producto actualizado correctamente");
   } catch (error) {
     if (error.statusCode === 400) {
-      return fail(res, error.message, 400);
+      return fail(res, error.message, 400, error.data || null);
     }
     if (error.code === 11000) {
-      return fail(res, "Ya existe un producto con ese slug", 400);
+      return fail(
+        res,
+        "Ya existe un producto con ese slug. Usa otro valor e intenta de nuevo.",
+        400,
+        {
+          fields: {
+            slug: "Ya existe un producto con ese slug. Usa otro valor e intenta de nuevo.",
+          },
+        }
+      );
     }
     return next(error);
   }

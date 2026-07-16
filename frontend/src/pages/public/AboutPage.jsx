@@ -129,6 +129,7 @@ function AboutPage() {
               src={infraImage}
               alt="Infraestructura Naisad"
               ratio="4/3"
+              preferThumb
             />
             <div className="about-page__split-copy">
               <h2>Infraestructura</h2>
@@ -160,6 +161,7 @@ function AboutPage() {
               src={qualityImage}
               alt="Calidad Naisad"
               ratio="4/3"
+              preferThumb
             />
           </div>
         </div>
@@ -181,7 +183,7 @@ function AboutPage() {
               </div>
             ) : (
               <div className="about-page__gallery">
-                {gallery.map((image, index) => {
+                  {gallery.map((image, index) => {
                   const thumb = resolveMediaUrl(toThumbPath(image));
                   return (
                     <button
@@ -189,12 +191,15 @@ function AboutPage() {
                       type="button"
                       className="about-page__gallery-item"
                       onClick={() => setLightboxSrc(image)}
-                      aria-label={`Ampliar imagen ${index + 1}`}
+                      aria-label={`Ampliar imagen ${index + 1} de la galería`}
                     >
                       <img
                         src={thumb}
-                        alt=""
+                        alt={`Galería Industrias Naisad — imagen ${index + 1}`}
+                        width={400}
+                        height={400}
                         loading="lazy"
+                        decoding="async"
                         onError={(event) => {
                           event.currentTarget.src = resolveMediaUrl(image);
                         }}
@@ -222,7 +227,11 @@ function AboutPage() {
       </section>
 
       {lightboxSrc ? (
-        <Lightbox src={lightboxSrc} onClose={() => setLightboxSrc("")} />
+        <Lightbox
+          src={lightboxSrc}
+          alt="Galería Industrias Naisad — imagen ampliada"
+          onClose={() => setLightboxSrc("")}
+        />
       ) : null}
     </div>
   );

@@ -1,8 +1,9 @@
 import { lazy, Suspense } from "react";
 import { Route, Routes, useOutletContext } from "react-router-dom";
-import AdminLayout from "../layouts/AdminLayout";
-import PublicLayout from "../layouts/PublicLayout";
 import ProtectedRoute from "./ProtectedRoute";
+
+const AdminLayout = lazy(() => import("../layouts/AdminLayout"));
+const PublicLayout = lazy(() => import("../layouts/PublicLayout"));
 const LoginPage = lazy(() => import("../pages/admin/LoginPage"));
 const DashboardPage = lazy(() => import("../pages/admin/DashboardPage"));
 const UsersPage = lazy(() => import("../pages/admin/UsersPage"));

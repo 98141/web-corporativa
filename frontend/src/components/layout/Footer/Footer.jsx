@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import logoNaisad from "../../../assets/logo_naisad.png";
+import logoNaisad from "../../../assets/logo_naisad_nav.webp";
 import { usePublicSite } from "../../../context/PublicSiteContext";
 import "./Footer.css";
 
@@ -23,7 +23,14 @@ function Footer() {
       <div className="public-footer__inner container">
         <div className="public-footer__col">
           <div className="public-footer__logo-card">
-            <img src={logoNaisad} alt="Industrias Naisad" />
+            <img
+              src={logoNaisad}
+              alt="Industrias Naisad"
+              width={160}
+              height={48}
+              loading="lazy"
+              decoding="async"
+            />
           </div>
           <p className="public-footer__slogan">{footerTagline}</p>
           <p className="public-footer__desc">

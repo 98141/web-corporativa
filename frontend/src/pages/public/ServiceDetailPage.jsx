@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Button from "../../components/common/Button/Button";
-import Seo from "../../components/seo/Seo";
+import Seo, { truncateMeta } from "../../components/seo/Seo";
 import CatalogMedia from "../../components/catalog/CatalogMedia";
 import {
   CatalogEmpty,
@@ -48,7 +48,11 @@ function ServiceDetailPage() {
   if (!loading && notFound) {
     return (
       <div className="catalog-page">
-        <Seo title="Solución no encontrada" path={`/soluciones/${slug}`} />
+        <Seo
+          title="Solución no encontrada"
+          path={`/soluciones/${slug}`}
+          noIndex
+        />
         <section className="catalog-page__hero">
           <div className="container">
             <h1>Solución no disponible</h1>
@@ -68,18 +72,21 @@ function ServiceDetailPage() {
     );
   }
 
-  const cover = service?.images?.[0] || "";
+  const cover = service?.images?.[0] || service?.image || "";
+  const seoTitle = service?.seo?.title || service?.name;
+  const seoDescription = truncateMeta(
+    service?.seo?.description ||
+      service?.description ||
+      "Soluciones de maquila Industrias Naisad."
+  );
 
   return (
     <div className="catalog-page">
       <Seo
-        title={service?.seo?.title || service?.name}
-        description={
-          service?.seo?.description ||
-          service?.description ||
-          "Soluciones de maquila Industrias Naisad."
-        }
+        title={seoTitle}
+        description={seoDescription}
         path={`/soluciones/${slug}`}
+        image={cover}
       />
 
       <section className="catalog-page__hero">
@@ -104,7 +111,13 @@ function ServiceDetailPage() {
             <div className="service-detail__content">
               {cover ? (
                 <div className="service-detail__hero-media">
-                  <CatalogMedia src={cover} alt={service.name} ratio="21/9" />
+                  <CatalogMedia
+                    src={cover}
+                    alt={service.name}
+                    ratio="21/9"
+                    loading="eager"
+                    fetchPriority="high"
+                  />
                 </div>
               ) : null}
 

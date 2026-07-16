@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Seo from "../../components/seo/Seo";
+import JsonLd from "../../components/seo/JsonLd";
 import Accordion from "../../components/content/Accordion";
 import { listPublicFaqsRequest } from "../../services/content.service";
 import "./FaqPage.css";
@@ -40,6 +41,24 @@ function FaqPage() {
     [faqs]
   );
 
+  const faqJsonLd = useMemo(() => {
+    if (!faqs.length) {
+      return null;
+    }
+    return {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    };
+  }, [faqs]);
+
   return (
     <div className="faq-page">
       <Seo
@@ -47,6 +66,7 @@ function FaqPage() {
         description="Respuestas sobre maquila, fórmulas, volúmenes mínimos y marca privada en Industrias Naisad."
         path="/preguntas-frecuentes"
       />
+      <JsonLd id="faqpage" data={faqJsonLd} />
 
       <section className="public-page__hero public-page__hero--short">
         <div className="container">

@@ -31,9 +31,14 @@
   text-align: left;
 }
 
-.accordion__trigger:hover,
+.accordion__trigger:hover {
+  background: var(--color-light);
+}
+
 .accordion__trigger:focus-visible {
   background: var(--color-light);
+  outline: none;
+  box-shadow: inset var(--focus-ring);
 }
 
 .accordion__icon {

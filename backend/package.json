@@ -10,6 +10,8 @@
     "seed:superadmin": "node src/scripts/seed.js",
     "seed:catalog": "node src/scripts/seedCatalog.js",
     "seed:content": "node src/scripts/seedContent.js",
+    "explain:indexes": "node src/scripts/explainIndexes.js",
+    "qa:sprint5": "node src/scripts/qaSprint5.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -18,8 +20,7 @@
   "type": "commonjs",
   "dependencies": {
     "bcryptjs": "^3.0.3",
-    "cloudinary": "^2.10.0",
-    "cookie-parser": "^1.4.7",
+    "compression": "^1.8.1",
     "cors": "^2.8.6",
     "dompurify": "^3.4.12",
     "dotenv": "^17.4.2",

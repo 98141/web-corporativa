@@ -18,15 +18,15 @@ const FORMULA_LABELS = {
 const lightPopulate = [
   { path: "project.category", select: "name slug" },
   { path: "project.product", select: "name slug" },
-  { path: "assignedTo", select: "name" },
+  { path: "assignedTo", select: "name email" },
 ];
 
 const detailPopulate = [
   { path: "project.category", select: "name slug active" },
   { path: "project.product", select: "name slug published" },
-  { path: "assignedTo", select: "name email role" },
-  { path: "internalNotes.author", select: "name email role" },
-  { path: "history.changedBy", select: "name email role" },
+  { path: "assignedTo", select: "name email" },
+  { path: "internalNotes.author", select: "name email" },
+  { path: "history.changedBy", select: "name email" },
 ];
 
 async function createQuote(req, res, next) {

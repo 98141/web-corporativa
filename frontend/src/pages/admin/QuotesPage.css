@@ -153,8 +153,8 @@
 }
 
 .quote-badge--gray {
-  background: #eceff3;
-  color: var(--color-gray);
+  background: #e2e6eb;
+  color: #3d4450;
 }
 
 .quote-badge--formula {

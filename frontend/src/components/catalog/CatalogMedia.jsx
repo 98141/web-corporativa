@@ -3,16 +3,33 @@ import logoNaisad from "../../assets/logo_naisad.png";
 import { resolveMediaUrl, toThumbPath } from "../../utils/mediaUrl";
 import "./CatalogMedia.css";
 
+/**
+ * Media de catálogo con aspect-ratio fijo (anti-CLS).
+ * Grids/listados: preferThumb. Fichas: imagen completa + eager si es LCP.
+ */
 function CatalogMedia({
   src,
   alt = "",
   className = "",
   preferThumb = false,
   ratio = "4/3",
+  loading = "lazy",
+  fetchPriority,
+  width,
+  height,
 }) {
   const resolved = src
     ? resolveMediaUrl(preferThumb ? toThumbPath(src) || src : src)
     : "";
+
+  const imgProps = {
+    alt,
+    loading,
+    decoding: loading === "eager" ? "sync" : "async",
+    ...(fetchPriority ? { fetchPriority } : {}),
+    ...(width ? { width } : {}),
+    ...(height ? { height } : {}),
+  };
 
   if (!resolved) {
     return (
@@ -21,7 +38,7 @@ function CatalogMedia({
         style={{ aspectRatio: ratio }}
         aria-hidden={alt ? undefined : true}
       >
-        <img src={logoNaisad} alt="" />
+        <img src={logoNaisad} alt="" loading="lazy" decoding="async" />
       </div>
     );
   }
@@ -33,8 +50,7 @@ function CatalogMedia({
     >
       <img
         src={resolved}
-        alt={alt}
-        loading="lazy"
+        {...imgProps}
         onError={(event) => {
           if (preferThumb && src) {
             event.currentTarget.src = resolveMediaUrl(src);
@@ -55,7 +71,7 @@ export function ProductCard({ product }) {
 
   return (
     <Link to={`/producto/${product.slug}`} className="catalog-card">
-      <CatalogMedia src={image} alt={product.name} preferThumb />
+      <CatalogMedia src={image} alt={product.name} preferThumb ratio="4/3" />
       <div className="catalog-card__body">
         <h3>{product.name}</h3>
         {product.shortDesc ? <p>{product.shortDesc}</p> : null}
@@ -83,7 +99,7 @@ export function ServiceCard({ service }) {
 
   return (
     <Link to={`/soluciones/${service.slug}`} className="catalog-card">
-      <CatalogMedia src={image} alt={service.name} preferThumb />
+      <CatalogMedia src={image} alt={service.name} preferThumb ratio="4/3" />
       <div className="catalog-card__body">
         <h3>{service.name}</h3>
         {summary ? <p>{summary}</p> : null}

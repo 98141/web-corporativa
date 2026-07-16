@@ -6,6 +6,7 @@ const {
   updateTestimonialValidators,
   orderDirectionValidators,
   publishValidators,
+  idParamValidators,
 } = require("../validators/content.validators");
 const {
   listPublishedTestimonials,
@@ -50,6 +51,12 @@ router.patch(
   validate,
   updateTestimonialOrder
 );
-router.delete("/:id", ...adminOnly, deleteTestimonial);
+router.delete(
+  "/:id",
+  ...adminOnly,
+  idParamValidators,
+  validate,
+  deleteTestimonial
+);
 
 module.exports = router;

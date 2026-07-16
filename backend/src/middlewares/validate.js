@@ -7,8 +7,9 @@ function validate(req, res, next) {
   if (!errors.isEmpty()) {
     const fields = {};
     const messages = [];
+    const list = errors.array({ onlyFirstError: true });
 
-    errors.array({ onlyFirstError: true }).forEach((item) => {
+    list.forEach((item) => {
       const key = item.path || item.param || "general";
       if (!fields[key]) {
         fields[key] = item.msg;
@@ -16,11 +17,16 @@ function validate(req, res, next) {
       }
     });
 
+    // :id inválido → 404 limpio (evita CastError 500; no es error de formulario)
+    const onlyInvalidId =
+      list.length > 0 &&
+      list.every((item) => (item.path || item.param) === "id");
+
     return fail(
       res,
       messages.join(". ") || "Hay datos inválidos. Corrige los campos marcados.",
-      400,
-      { fields }
+      onlyInvalidId ? 404 : 400,
+      onlyInvalidId ? null : { fields }
     );
   }
 

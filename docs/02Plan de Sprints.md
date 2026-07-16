@@ -51,9 +51,11 @@ SiteContent por claves, ProcessStep, FAQ, Testimonial, ContactInfo. Páginas fin
 Cierre: texto/imagen de contenido editorial y contacto editable desde el panel; estructura de layout/navegación en código (D-012). Seed `npm run seed:content` incluye legal con aviso `[REVISAR CON EL CLIENTE ANTES DE PUBLICAR]`.
 
 
-Sprint 5 — Dashboard, SEO y calidad (1 semana)
+Sprint 5 — Dashboard, SEO y calidad (1 semana) — ✅ cerrado 15/07/2026
 
-Dashboard con métricas de solicitudes, meta tags dinámicos + sitemap + robots, optimización de imágenes y lazy loading, auditoría Lighthouse (meta ≥90 en rendimiento y SEO), revisión responsive completa, seguridad (helmet, CORS, sanitización, rate limiting global), prueba end-to-end del flujo crítico.
+Dashboard con métricas de solicitudes, meta tags dinámicos + sitemap + robots, optimización de imágenes y lazy loading, auditoría Lighthouse (meta ≥90 en rendimiento y SEO), revisión responsive, seguridad (helmet/CSP, CORS, sanitización, rate limiting), prueba end-to-end del flujo crítico + pasada QA documentada en `docs/06-calidad.md`.
+
+**Cierre:** SEO técnico 100 · Performance ~80 en SPA local (bloqueo justificado sin SSR) · seguridad verificada · QA manual/API 30/30 ✔ · lista de pendientes del cliente para Sprint 6.
 
 
 Sprint 6 — Despliegue, capacitación y entrega (0.5–1 semana)

@@ -43,7 +43,38 @@ async function ensureUniqueSlug(Model, nameOrSlug, excludeId = null) {
   }
 }
 
+/**
+ * Exige un slug exacto (p. ej. el admin lo escribió a mano).
+ * Si ya existe → Error 400 con data.fields.slug (D-017).
+ */
+async function claimExplicitSlug(
+  Model,
+  nameOrSlug,
+  excludeId = null,
+  entityLabel = "registro"
+) {
+  const candidate = slugify(nameOrSlug);
+  const query = { slug: candidate };
+
+  if (excludeId) {
+    query._id = { $ne: excludeId };
+  }
+
+  const exists = await Model.exists(query);
+
+  if (exists) {
+    const message = `Ya existe un ${entityLabel} con ese slug. Usa otro valor e intenta de nuevo.`;
+    const error = new Error(message);
+    error.statusCode = 400;
+    error.data = { fields: { slug: message } };
+    throw error;
+  }
+
+  return candidate;
+}
+
 module.exports = {
   slugify,
   ensureUniqueSlug,
+  claimExplicitSlug,
 };

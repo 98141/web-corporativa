@@ -2,7 +2,7 @@ const Category = require("../models/Category");
 const { success, fail } = require("../utils/apiResponse");
 const { sanitizeString } = require("../utils/sanitize");
 const { moveByDirection } = require("../utils/reorder");
-const { ensureUniqueSlug, slugify } = require("../utils/slugify");
+const { ensureUniqueSlug, claimExplicitSlug } = require("../utils/slugify");
 
 function pickSeo(seo) {
   if (!seo || typeof seo !== "object") {
@@ -41,12 +41,12 @@ async function listAllCategories(req, res, next) {
 async function createCategory(req, res, next) {
   try {
     const name = sanitizeString(req.body.name);
-    let slug = req.body.slug
-      ? slugify(req.body.slug)
-      : await ensureUniqueSlug(Category, name);
+    let slug;
 
     if (req.body.slug) {
-      slug = await ensureUniqueSlug(Category, slug);
+      slug = await claimExplicitSlug(Category, req.body.slug, null, "categoría");
+    } else {
+      slug = await ensureUniqueSlug(Category, name);
     }
 
     const category = await Category.create({
@@ -61,8 +61,20 @@ async function createCategory(req, res, next) {
 
     return success(res, category, "Categoría creada correctamente", 201);
   } catch (error) {
+    if (error.statusCode === 400) {
+      return fail(res, error.message, 400, error.data || null);
+    }
     if (error.code === 11000) {
-      return fail(res, "Ya existe una categoría con ese slug", 400);
+      return fail(
+        res,
+        "Ya existe una categoría con ese slug. Usa otro valor e intenta de nuevo.",
+        400,
+        {
+          fields: {
+            slug: "Ya existe una categoría con ese slug. Usa otro valor e intenta de nuevo.",
+          },
+        }
+      );
     }
     return next(error);
   }
@@ -81,10 +93,11 @@ async function updateCategory(req, res, next) {
     }
 
     if (req.body.slug !== undefined && req.body.slug !== "") {
-      category.slug = await ensureUniqueSlug(
+      category.slug = await claimExplicitSlug(
         Category,
-        slugify(req.body.slug),
-        category._id
+        req.body.slug,
+        category._id,
+        "categoría"
       );
     }
 
@@ -111,8 +124,20 @@ async function updateCategory(req, res, next) {
     await category.save();
     return success(res, category, "Categoría actualizada correctamente");
   } catch (error) {
+    if (error.statusCode === 400) {
+      return fail(res, error.message, 400, error.data || null);
+    }
     if (error.code === 11000) {
-      return fail(res, "Ya existe una categoría con ese slug", 400);
+      return fail(
+        res,
+        "Ya existe una categoría con ese slug. Usa otro valor e intenta de nuevo.",
+        400,
+        {
+          fields: {
+            slug: "Ya existe una categoría con ese slug. Usa otro valor e intenta de nuevo.",
+          },
+        }
+      );
     }
     return next(error);
   }

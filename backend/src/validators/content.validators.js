@@ -133,7 +133,11 @@ const updateContactInfoValidators = [
   body("mapCoords").optional({ nullable: true }).isObject(),
 ];
 
+const idParamValidators = [mongoIdParam];
+
 module.exports = {
+  mongoIdParam,
+  idParamValidators,
   orderDirectionValidators,
   publishValidators,
   activeValidators,

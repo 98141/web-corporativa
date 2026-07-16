@@ -145,6 +145,11 @@
   top: 5.5rem;
 }
 
+.product-detail__gallery > .catalog-media {
+  width: 100%;
+  min-height: 0;
+}
+
 .product-detail__thumbs {
   display: flex;
   flex-wrap: wrap;

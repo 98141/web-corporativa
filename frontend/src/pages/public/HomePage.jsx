@@ -254,16 +254,28 @@ function HomePage() {
 
   return (
     <div className="home-page">
-      <Seo path="/" />
+      <Seo
+        title="Inicio"
+        description="Maquila industrial para marcas privadas: hogar, ropa y cuidado personal con capacidad, calidad y trazabilidad."
+        path="/"
+        image={heroImage}
+      />
 
       <section
         className={`home-page__hero ${heroImageUrl ? "home-page__hero--has-image" : ""}`}
-        style={
-          heroImageUrl
-            ? { "--home-hero-image": `url("${heroImageUrl}")` }
-            : undefined
-        }
       >
+        {heroImageUrl ? (
+          <img
+            className="home-page__hero-img"
+            src={heroImageUrl}
+            alt=""
+            width={1920}
+            height={1080}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
+        ) : null}
         <div className="home-page__hero-overlay" aria-hidden="true" />
         <div className="container home-page__hero-inner">
           {contentLoading ? (
@@ -322,6 +334,7 @@ function HomePage() {
                     src={category.image}
                     alt={category.name}
                     ratio="16/10"
+                    preferThumb
                   />
                   <div className="catalog-category-card__body">
                     <h3>{category.name}</h3>
@@ -436,6 +449,7 @@ function HomePage() {
                 src={infraImage}
                 alt={infraTitle || "Infraestructura Naisad"}
                 ratio="4/3"
+                preferThumb
               />
               <div className="home-page__infra-copy">
                 <h2>{infraTitle || "Infraestructura lista para tu línea"}</h2>

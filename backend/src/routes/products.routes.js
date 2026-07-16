@@ -7,6 +7,7 @@ const {
   orderDirectionValidators,
   publishValidators,
   featureValidators,
+  idParamValidators,
 } = require("../validators/catalog.validators");
 const {
   listPublishedProducts,
@@ -49,6 +50,12 @@ router.patch(
   validate,
   updateProductOrder
 );
-router.delete("/:id", ...adminOnly, deleteProduct);
+router.delete(
+  "/:id",
+  ...adminOnly,
+  idParamValidators,
+  validate,
+  deleteProduct
+);
 
 module.exports = router;

@@ -62,6 +62,18 @@ App en `http://localhost:5173`.
 
 Panel: `http://localhost:5173/admin/login`
 
+## Respaldo de base de datos
+
+Script: `backend/scripts/backup.sh` (requiere `mongodump` en el PATH).
+
+```bash
+cd backend
+bash scripts/backup.sh
+# → backups/naisad_YYYYMMDD_HHMMSS/
+```
+
+Usa `MONGODB_URI` del entorno o de `backend/.env`. La carpeta `backups/` no se versiona. La automatización en cron/despliegue queda para el Sprint 6.
+
 ## Notas del Sprint 1
 
 - Autenticación JWT + gestión de usuarios (solo superadmin)

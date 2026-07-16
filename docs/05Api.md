@@ -100,6 +100,15 @@ Archivos — ✅ (Sprint 3)
 
 Estático público: `GET /uploads/images/*` (catálogo). Los adjuntos de cotizaciones siguen protegidos.
 
+SEO técnico — ✅ (Sprint 5)
+
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| GET | /sitemap.xml | 🌐 | Sitemap dinámico: rutas estáticas públicas + `/producto/:slug` publicados + `/productos/:categoria` activas + `/soluciones/:slug` publicados. `lastmod` desde `updatedAt`. Caché en memoria 1 h (`X-Sitemap-Cache: HIT\|MISS`). |
+| GET | /robots.txt | 🌐 | `Allow: /`; `Disallow: /admin` y `/api`. `Sitemap:` apunta a `{PUBLIC_URL}/sitemap.xml` (`PUBLIC_URL` o fallback `CLIENT_URL`). |
+
+**Notas:** ambas rutas viven en la raíz del servidor Express (fuera de `/api`). En producción el reverse proxy debe exponerlas en el mismo host público. Frontend: meta OG/Twitter + JSON-LD Organization (global), Product (ficha, sin offers/price — D-001) y FAQPage.
+
 Contenido del sitio — ✅ (Sprint 4)
 
 | Método | Ruta | Acceso | Descripción |
