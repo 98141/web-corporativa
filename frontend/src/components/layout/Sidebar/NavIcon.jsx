@@ -72,6 +72,15 @@ function NavIcon({ name }) {
           />
         </svg>
       );
+    case "logout":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M10 4H4v16h6v-2H6V6h4V4zm5.6 3.6L14.2 9l2 2H9v2h7.2l-2 2 1.4 1.4L20 12l-4.4-4.4z"
+          />
+        </svg>
+      );
     default:
       return null;
   }

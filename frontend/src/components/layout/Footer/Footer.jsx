@@ -6,6 +6,7 @@ import "./Footer.css";
 const FOOTER_LINKS = [
   { to: "/contacto#cotizacion", label: "Solicitar cotización" },
   { to: "/preguntas-frecuentes", label: "Preguntas frecuentes" },
+  { to: "/testimonios", label: "Testimonios" },
   { to: "/politica-de-privacidad", label: "Política de privacidad" },
   { to: "/terminos", label: "Términos" },
 ];

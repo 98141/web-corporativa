@@ -73,19 +73,37 @@ function deliveryUrl(publicId, width) {
   });
 }
 
+function avatarDeliveryUrl(publicId) {
+  configureCloudinary();
+  return cloudinary.url(publicId, {
+    secure: true,
+    resource_type: "image",
+    transformation: [
+      {
+        fetch_format: "auto",
+        quality: "auto",
+        width: 200,
+        height: 200,
+        crop: "fill",
+        gravity: "face",
+      },
+    ],
+  });
+}
+
 /**
  * Sube un buffer a Cloudinary (carpeta naisad/images).
  * @param {Buffer} buffer
  * @param {string} [publicId] sin carpeta; se prefija naisad/images/
  * @returns {Promise<{ public_id: string, secure_url: string }>}
  */
-function uploadImageBuffer(buffer, publicId) {
+function uploadImageBuffer(buffer, publicId, options = {}) {
   configureCloudinary();
 
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
       {
-        folder: "naisad/images",
+        folder: options.folder || "naisad/images",
         public_id: publicId || undefined,
         resource_type: "image",
         overwrite: false,
@@ -121,6 +139,7 @@ module.exports = {
   configureCloudinary,
   isCloudinaryEnabled,
   deliveryUrl,
+  avatarDeliveryUrl,
   uploadImageBuffer,
   destroyImage,
 };

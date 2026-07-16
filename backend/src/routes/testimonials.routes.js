@@ -7,6 +7,7 @@ const {
   orderDirectionValidators,
   publishValidators,
   idParamValidators,
+  listPublishedTestimonialsValidators,
 } = require("../validators/content.validators");
 const {
   listPublishedTestimonials,
@@ -21,7 +22,12 @@ const {
 const router = express.Router();
 const adminOnly = [auth, authorize("admin", "superadmin")];
 
-router.get("/", listPublishedTestimonials);
+router.get(
+  "/",
+  listPublishedTestimonialsValidators,
+  validate,
+  listPublishedTestimonials
+);
 router.get("/all", ...adminOnly, listAllTestimonials);
 router.post(
   "/",

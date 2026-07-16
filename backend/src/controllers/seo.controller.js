@@ -53,6 +53,7 @@ async function buildSitemapXml() {
     { path: "/proceso-de-maquila", priority: "0.8", changefreq: "monthly" },
     { path: "/contacto", priority: "0.9", changefreq: "monthly" },
     { path: "/preguntas-frecuentes", priority: "0.7", changefreq: "monthly" },
+    { path: "/testimonios", priority: "0.7", changefreq: "monthly" },
     { path: "/politica-de-privacidad", priority: "0.3", changefreq: "yearly" },
     { path: "/terminos", priority: "0.3", changefreq: "yearly" },
   ];

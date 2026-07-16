@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../../components/common/Button/Button";
 import Seo from "../../components/seo/Seo";
+import TestimonialLogo from "../../components/content/TestimonialLogo";
 import CatalogMedia, { ServiceCard } from "../../components/catalog/CatalogMedia";
 import { CatalogSkeleton } from "../../components/catalog/CatalogStates";
 import {
@@ -157,6 +158,7 @@ function HomePage() {
   const [servicesLoading, setServicesLoading] = useState(true);
 
   const [testimonials, setTestimonials] = useState([]);
+  const [testimonialsTotal, setTestimonialsTotal] = useState(0);
   const [testimonialsLoading, setTestimonialsLoading] = useState(true);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
 
@@ -211,11 +213,15 @@ function HomePage() {
   const loadTestimonials = useCallback(async () => {
     setTestimonialsLoading(true);
     try {
-      const response = await listPublicTestimonialsRequest();
-      setTestimonials(response.data || []);
+      const response = await listPublicTestimonialsRequest({
+        params: { limit: 5 },
+      });
+      setTestimonials(response.data?.items || []);
+      setTestimonialsTotal(response.data?.total || 0);
       setTestimonialIndex(0);
     } catch {
       setTestimonials([]);
+      setTestimonialsTotal(0);
     } finally {
       setTestimonialsLoading(false);
     }
@@ -510,6 +516,16 @@ function HomePage() {
                   key={activeTestimonial._id}
                   className="home-page__testimonial"
                 >
+                  <TestimonialLogo
+                    testimonial={activeTestimonial}
+                    className="home-page__testimonial-logo"
+                  />
+                  <span
+                    className="home-page__testimonial-quote"
+                    aria-hidden="true"
+                  >
+                    “
+                  </span>
                   <blockquote>{activeTestimonial.text}</blockquote>
                   <figcaption>
                     <strong>{activeTestimonial.name}</strong>
@@ -563,6 +579,15 @@ function HomePage() {
                       →
                     </button>
                   </div>
+                ) : null}
+                {testimonialsTotal > 5 ? (
+                  <Button
+                    variant="ghost"
+                    className="home-page__testimonials-more"
+                    to="/testimonios"
+                  >
+                    Ver más testimonios
+                  </Button>
                 ) : null}
               </div>
             ) : null}

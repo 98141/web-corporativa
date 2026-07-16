@@ -27,6 +27,7 @@ function PasswordField({
   error,
   required = false,
   autoComplete = "new-password",
+  showRequirements = true,
 }) {
   const generatedId = useId();
   const inputId = name || generatedId;
@@ -50,7 +51,9 @@ function PasswordField({
           required={required}
           autoComplete={autoComplete}
           aria-invalid={Boolean(error)}
-          aria-describedby={`${requirementsId}${error ? ` ${errorId}` : ""}`}
+          aria-describedby={`${showRequirements ? requirementsId : ""}${
+            error ? ` ${errorId}` : ""
+          }`.trim() || undefined}
         />
         <button
           type="button"
@@ -63,24 +66,26 @@ function PasswordField({
         </button>
       </div>
 
-      <ul
-        id={requirementsId}
-        className="password-field__requirements"
-        aria-label="Requisitos de contraseña"
-      >
-        {PASSWORD_REQUIREMENTS.map((requirement) => {
-          const complete = requirement.test(value || "");
-          return (
-            <li
-              key={requirement.id}
-              className={complete ? "is-complete" : ""}
-            >
-              <span aria-hidden="true">{complete ? "✓" : "○"}</span>
-              {requirement.label}
-            </li>
-          );
-        })}
-      </ul>
+      {showRequirements ? (
+        <ul
+          id={requirementsId}
+          className="password-field__requirements"
+          aria-label="Requisitos de contraseña"
+        >
+          {PASSWORD_REQUIREMENTS.map((requirement) => {
+            const complete = requirement.test(value || "");
+            return (
+              <li
+                key={requirement.id}
+                className={complete ? "is-complete" : ""}
+              >
+                <span aria-hidden="true">{complete ? "✓" : "○"}</span>
+                {requirement.label}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
 
       {error ? (
         <span id={errorId} className="ui-field__error">

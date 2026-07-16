@@ -20,6 +20,8 @@ Autenticación — ✅ (Sprint 1)
 MétodoRutaAccesoDescripción
 POST/auth/login🌐Body { email, password } → { token, user }. Rate limit: 5 intentos/IP cada 15 min. Errores de credenciales o usuario inactivo → 401 "Credenciales incorrectas".
 GET/auth/me🔐 todosUsuario actual desde el token. Sin token/inválido/expirado/inactivo → 401 "Sesión inválida o expirada".
+PATCH/auth/me/password🔐 todosBody `{ currentPassword, newPassword }`. Valida contraseña actual y fortaleza; actualiza `passwordChangedAt` y responde `{ token, user }` para conservar la sesión actual. Los JWT anteriores quedan invalidados.
+PATCH/auth/me/avatar🔐 todosMultipart `avatar` (JPG/PNG/WEBP real, magic bytes, máximo 3MB) o JSON `{ remove: true }`. Recorta/re-codifica a 200×200 y guarda en Cloudinary (`c_fill,g_face`) o fallback local de desarrollo.
 
 GET /users/assignees 🔐 admin+ — listado ligero de usuarios activos (para filtros/asignación de cotizaciones, Sprint 2).
 
@@ -27,7 +29,7 @@ MétodoRutaAccesoDescripción
 GET/users🔐 superadminListar todos (sin passwordHash), orden createdAt desc
 POST/users🔐 superadminCrear { name, email, password, role }. Contraseña: mínimo 8, mayúscula, minúscula, número y carácter especial.
 PUT/users/:id🔐 superadminEditar name, email, role (sin contraseña)
-PATCH/users/:id/password🔐 superadminCambiar contraseña { password }, con los mismos requisitos de seguridad de creación.
+PATCH/users/:id/password🔐 superadminCambiar contraseña { password }, con los mismos requisitos de seguridad de creación. Actualiza `passwordChangedAt` e invalida las sesiones del usuario.
 PATCH/users/:id/active🔐 superadminActivar/desactivar (sin DELETE)
 
 Cotizaciones — ✅ (Sprint 2) ⭐
@@ -126,7 +128,7 @@ Contenido del sitio — ✅ (Sprint 4)
 | GET                                        | /faqs                     | 🌐        | Publicadas.                                                                               |
 | GET                                        | /faqs/all                 | 🔐 admin+ | Todas.                                                                                    |
 | POST / PUT / PATCH publish\|order / DELETE | /faqs…                    | 🔐 admin+ | CRUD; DELETE = despublicar.                                                               |
-| GET                                        | /testimonials             | 🌐        | Publicados.                                                                               |
+| GET                                        | /testimonials             | 🌐        | Publicados por `order` asc. Query opcional `limit` (1–100). Devuelve `{ items, total }`. |
 | GET                                        | /testimonials/all         | 🔐 admin+ | Todos.                                                                                    |
 | POST / PUT / PATCH publish\|order / DELETE | /testimonials…            | 🔐 admin+ | CRUD; DELETE = despublicar.                                                               |
 | GET                                        | /contact-info             | 🌐        | Singleton (se crea vacío si no existe).                                                   |

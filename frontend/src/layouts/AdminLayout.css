@@ -65,18 +65,26 @@
   gap: var(--space-sm);
 }
 
-.admin-shell__user strong,
-.admin-shell__user span {
+.admin-shell__profile-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: inherit;
+  text-decoration: none;
+}
+
+.admin-shell__profile-link > div > strong,
+.admin-shell__profile-link > div > span {
   display: block;
   text-align: right;
 }
 
-.admin-shell__user strong {
+.admin-shell__profile-link > div > strong {
   font-size: var(--text-sm);
   color: var(--color-secondary);
 }
 
-.admin-shell__user span {
+.admin-shell__profile-link > div > span {
   font-size: var(--text-xs);
   color: var(--color-gray);
 }
@@ -149,8 +157,8 @@
     align-items: flex-start;
   }
 
-  .admin-shell__user strong,
-  .admin-shell__user span {
+  .admin-shell__profile-link > div > strong,
+  .admin-shell__profile-link > div > span {
     text-align: left;
   }
 }

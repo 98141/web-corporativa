@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import Sidebar from "../components/layout/Sidebar/Sidebar";
 import Button from "../components/common/Button/Button";
 import ConfirmModal from "../components/ui/ConfirmModal/ConfirmModal";
+import UserAvatar from "../components/ui/UserAvatar/UserAvatar";
 import { useAuth } from "../context/AuthContext";
 import { UnsavedChangesProvider } from "../context/UnsavedChangesContext";
 import useUnsavedChangesContext from "../hooks/useUnsavedChangesContext";
@@ -55,7 +56,10 @@ function AdminLayoutContent() {
   }
 
   function requestLogout() {
-    requestExit(() => setConfirmLogout(true));
+    requestExit(() => {
+      setMenuOpen(false);
+      setConfirmLogout(true);
+    });
   }
 
   return (
@@ -70,6 +74,7 @@ function AdminLayoutContent() {
         open={menuOpen}
         onNavigate={() => setMenuOpen(false)}
         onBeforeNavigate={handleSidebarNavigation}
+        onLogout={requestLogout}
         newQuotesCount={newQuotesCount}
       />
 
@@ -93,10 +98,19 @@ function AdminLayoutContent() {
           </div>
 
           <div className="admin-shell__user">
-            <div>
-              <strong>{user?.name}</strong>
-              <span>{roleLabel}</span>
-            </div>
+            <Link
+              to="/admin/perfil"
+              className="admin-shell__profile-link"
+              onClick={(event) =>
+                handleSidebarNavigation(event, "/admin/perfil")
+              }
+            >
+              <UserAvatar user={user} size="md" />
+              <div>
+                <strong>{user?.name}</strong>
+                <span>{roleLabel}</span>
+              </div>
+            </Link>
             <Button variant="ghost" size="sm" onClick={requestLogout}>
               Cerrar sesión
             </Button>

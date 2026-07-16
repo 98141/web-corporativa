@@ -18,6 +18,7 @@ function Sidebar({
   open = false,
   onNavigate,
   onBeforeNavigate,
+  onLogout,
   newQuotesCount = 0,
 }) {
   const { hasRole } = useAuth();
@@ -168,6 +169,22 @@ function Sidebar({
 
         {secondaryLinks.filter((link) => link.visible).map(renderLink)}
       </nav>
+
+      <div className="admin-sidebar__account">
+        {renderLink({
+          to: "/admin/perfil",
+          label: "Mi perfil",
+          icon: "users",
+        })}
+        <button
+          type="button"
+          className="admin-sidebar__link admin-sidebar__logout"
+          onClick={onLogout}
+        >
+          <NavIcon name="logout" />
+          <span className="admin-sidebar__label">Cerrar sesión</span>
+        </button>
+      </div>
     </aside>
   );
 }

@@ -5,6 +5,7 @@ import Select from "../../components/common/Select/Select";
 import Textarea from "../../components/common/Textarea/Textarea";
 import ConfirmModal from "../../components/ui/ConfirmModal/ConfirmModal";
 import AttachmentViewer from "../../components/ui/AttachmentViewer/AttachmentViewer";
+import UserAvatar from "../../components/ui/UserAvatar/UserAvatar";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { getErrorMessage } from "../../services/api";
@@ -434,9 +435,18 @@ function QuoteDetailPage({ onStatsChange }) {
             )}
           </article>
 
-          {canAssign ? (
-            <article className="quote-detail__card">
-              <h3>Responsable</h3>
+          <article className="quote-detail__card">
+            <h3>Responsable</h3>
+            {quote.assignedTo ? (
+              <div className="quote-detail__user">
+                <UserAvatar user={quote.assignedTo} size="sm" />
+                <span>{quote.assignedTo.name}</span>
+              </div>
+            ) : (
+              <p>Sin responsable asignado.</p>
+            )}
+            {canAssign ? (
+              <>
               <Select
                 label="Asignar a"
                 name="assignedTo"
@@ -459,8 +469,9 @@ function QuoteDetailPage({ onStatsChange }) {
               >
                 Asignar responsable
               </Button>
-            </article>
-          ) : null}
+              </>
+            ) : null}
+          </article>
 
           <article className="quote-detail__card">
             <h3>Historial</h3>
@@ -468,8 +479,12 @@ function QuoteDetailPage({ onStatsChange }) {
               {(quote.history || []).slice().reverse().map((entry, index) => (
                 <li key={`${entry.status}-${entry.date}-${index}`}>
                   <strong>{QUOTE_STATUS_LABELS[entry.status] || entry.status}</strong>
-                  <span>
-                    {entry.changedBy?.name || "Sistema"} · {formatQuoteDate(entry.date)}
+                  <span className="quote-detail__timeline-author">
+                    {entry.changedBy ? (
+                      <UserAvatar user={entry.changedBy} size="sm" />
+                    ) : null}
+                    {entry.changedBy?.name || "Sistema"} ·{" "}
+                    {formatQuoteDate(entry.date)}
                   </span>
                   {entry.comment ? <p>{entry.comment}</p> : null}
                 </li>

@@ -1,4 +1,4 @@
-const { body, param } = require("express-validator");
+const { body, param, query } = require("express-validator");
 
 const mongoIdParam = param("id")
   .isMongoId()
@@ -113,6 +113,13 @@ const updateTestimonialValidators = [
   body("published").optional().isBoolean(),
 ];
 
+const listPublishedTestimonialsValidators = [
+  query("limit")
+    .optional()
+    .isInt({ min: 1, max: 100 })
+    .withMessage("limit debe ser un entero entre 1 y 100"),
+];
+
 const updateContactInfoValidators = [
   body("phone").optional({ nullable: true }).isString(),
   body("whatsapp").optional({ nullable: true }).isString(),
@@ -148,5 +155,6 @@ module.exports = {
   updateFaqValidators,
   createTestimonialValidators,
   updateTestimonialValidators,
+  listPublishedTestimonialsValidators,
   updateContactInfoValidators,
 };

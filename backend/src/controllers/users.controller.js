@@ -21,7 +21,7 @@ async function listUsers(req, res, next) {
 async function listAssignees(req, res, next) {
   try {
     const users = await User.find({ active: true })
-      .select("name email role active")
+      .select("name email role active avatar")
       .sort({ name: 1 });
     return success(res, users, "Usuarios activos obtenidos correctamente");
   } catch (error) {
@@ -105,6 +105,7 @@ async function updatePassword(req, res, next) {
     }
 
     user.password = password;
+    user.passwordChangedAt = new Date();
     await user.save();
 
     return success(res, user.toJSON(), "Contraseña actualizada correctamente");

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import Button from "../../components/common/Button/Button";
 import Input from "../../components/common/Input/Input";
 import Select from "../../components/common/Select/Select";
+import UserAvatar from "../../components/ui/UserAvatar/UserAvatar";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { getErrorMessage } from "../../services/api";
@@ -304,7 +305,16 @@ function QuotesPage({ onStatsChange }) {
                       {QUOTE_STATUS_LABELS[quote.status] || quote.status}
                     </span>
                   </td>
-                  <td>{quote.assignedTo?.name || "Sin asignar"}</td>
+                  <td>
+                    {quote.assignedTo ? (
+                      <span className="quotes-page__assignee">
+                        <UserAvatar user={quote.assignedTo} size="sm" />
+                        {quote.assignedTo.name}
+                      </span>
+                    ) : (
+                      "Sin asignar"
+                    )}
+                  </td>
                   <td>
                     <Button
                       size="sm"

@@ -10,14 +10,18 @@ function getSecret() {
   return secret;
 }
 
-function signToken(user) {
+function signToken(user, options = {}) {
   const expiresIn = process.env.JWT_EXPIRES_IN || "8h";
+  const payload = {
+    id: user._id.toString(),
+    role: user.role,
+  };
+  if (options.issuedAt) {
+    payload.iat = options.issuedAt;
+  }
 
   return jwt.sign(
-    {
-      id: user._id.toString(),
-      role: user.role,
-    },
+    payload,
     getSecret(),
     { expiresIn }
   );

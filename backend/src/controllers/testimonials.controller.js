@@ -5,11 +5,26 @@ const { moveByDirection } = require("../utils/reorder");
 
 async function listPublishedTestimonials(req, res, next) {
   try {
-    const items = await Testimonial.find({ published: true }).sort({
+    const limit = req.query.limit
+      ? Number.parseInt(req.query.limit, 10)
+      : null;
+    const query = Testimonial.find({ published: true }).sort({
       order: 1,
       createdAt: 1,
     });
-    return success(res, items, "Testimonios obtenidos correctamente");
+    if (limit) {
+      query.limit(limit);
+    }
+
+    const [items, total] = await Promise.all([
+      query,
+      Testimonial.countDocuments({ published: true }),
+    ]);
+    return success(
+      res,
+      { items, total },
+      "Testimonios obtenidos correctamente"
+    );
   } catch (error) {
     return next(error);
   }

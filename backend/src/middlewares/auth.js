@@ -33,6 +33,15 @@ async function auth(req, res, next) {
       return fail(res, SESSION_ERROR, 401);
     }
 
+    if (user.passwordChangedAt) {
+      if (
+        !payload.iat ||
+        payload.iat * 1000 < user.passwordChangedAt.getTime()
+      ) {
+        return fail(res, SESSION_ERROR, 401);
+      }
+    }
+
     req.user = user;
     return next();
   } catch (error) {

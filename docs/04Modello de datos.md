@@ -17,7 +17,9 @@ js{
   passwordHash: { type: String, required: true },            // bcrypt, nunca exponer
   role:         { type: String, enum: ['superadmin', 'admin', 'asesor'], required: true },
   active:       { type: Boolean, default: true },
-  lastLogin:    { type: Date }
+  lastLogin:    { type: Date },
+  avatar:       { type: String, default: '' },                 // URL Cloudinary o fallback local
+  passwordChangedAt: { type: Date }                            // invalida JWT anteriores
 }
 
 Category — ✅ (Sprint 3; base mínima Sprint 2 — D-016 saldada)

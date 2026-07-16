@@ -381,40 +381,73 @@
 
 /* ——— Testimonials ——— */
 .home-page__testimonials {
-  max-width: 48rem;
+  max-width: 52rem;
   margin-inline: auto;
   display: grid;
-  gap: var(--space-md);
+  gap: 1.15rem;
   text-align: center;
 }
 
 .home-page__testimonial {
+  position: relative;
   margin: 0;
   display: grid;
-  gap: var(--space-sm);
-  padding: var(--space-md) var(--space-sm);
+  justify-items: center;
+  gap: 0.85rem;
+  min-height: 20rem;
+  padding: 2rem clamp(1.25rem, 5vw, 3.5rem) 1.75rem;
+  overflow: hidden;
+  border: 1px solid rgba(31, 49, 87, 0.12);
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(circle at 100% 0, rgba(200, 50, 43, 0.08), transparent 30%),
+    linear-gradient(180deg, var(--color-white), #fafbfc);
+  box-shadow: 0 12px 35px rgba(31, 49, 87, 0.09);
   animation: home-fade-up 0.45s ease both;
+}
+
+.home-page__testimonial-logo {
+  position: relative;
+  z-index: 1;
+  width: 8.5rem;
+  height: 4.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.home-page__testimonial-quote {
+  position: absolute;
+  top: 0.2rem;
+  left: 1rem;
+  color: rgba(200, 50, 43, 0.12);
+  font-family: Georgia, serif;
+  font-size: 7rem;
+  line-height: 1;
 }
 
 .home-page__testimonial blockquote {
   margin: 0;
   color: var(--color-secondary);
   font-family: var(--font-heading);
-  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+  font-size: clamp(1.2rem, 2.4vw, 1.6rem);
   font-weight: 600;
-  line-height: 1.45;
+  line-height: 1.5;
   letter-spacing: -0.015em;
 }
 
 .home-page__testimonial figcaption {
   display: grid;
-  gap: 0.15rem;
+  gap: 0.2rem;
+  min-width: min(18rem, 100%);
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-border);
   color: var(--color-gray);
   font-size: var(--text-sm);
 }
 
 .home-page__testimonial figcaption strong {
-  color: var(--color-dark);
+  color: var(--color-secondary);
+  font-size: var(--text-base);
 }
 
 .home-page__testimonial-nav {
@@ -425,18 +458,27 @@
 }
 
 .home-page__testimonial-nav > button {
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   background: var(--color-white);
   color: var(--color-secondary);
-  font-size: 1rem;
-  transition: background-color var(--transition-base);
+  font-size: 1.05rem;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-base),
+    background-color var(--transition-base),
+    color var(--transition-base),
+    transform var(--transition-base);
 }
 
 .home-page__testimonial-nav > button:hover {
-  background: var(--color-light);
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-white);
+  transform: translateY(-2px);
 }
 
 .home-page__testimonial-dots {
@@ -455,7 +497,12 @@
 
 .home-page__testimonial-dots button.is-active {
   background: var(--color-primary);
-  transform: scale(1.15);
+  width: 1.2rem;
+}
+
+.home-page__testimonials-more {
+  justify-self: center;
+  border-color: var(--color-secondary);
 }
 
 /* ——— Final CTA ——— */

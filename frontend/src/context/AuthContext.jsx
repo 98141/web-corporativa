@@ -124,6 +124,20 @@ export function AuthProvider({ children }) {
     []
   );
 
+  const replaceSession = useCallback((nextToken, nextUser) => {
+    if (nextToken) {
+      setStoredToken(nextToken);
+      setToken(nextToken);
+    }
+    if (nextUser) {
+      setUser(nextUser);
+    }
+  }, []);
+
+  const updateCurrentUser = useCallback((nextUser) => {
+    setUser(nextUser);
+  }, []);
+
   const hasRole = useCallback(
     (...roles) => {
       if (!user) {
@@ -142,10 +156,21 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(user && token),
       login,
       logout,
+      replaceSession,
+      updateCurrentUser,
       hasRole,
       roleLabel: user ? ROLE_LABELS[user.role] || user.role : "",
     }),
-    [user, token, isLoading, login, logout, hasRole]
+    [
+      user,
+      token,
+      isLoading,
+      login,
+      logout,
+      replaceSession,
+      updateCurrentUser,
+      hasRole,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

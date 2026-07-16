@@ -43,6 +43,14 @@ const userSchema = new mongoose.Schema(
     lastLogin: {
       type: Date,
     },
+    avatar: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    passwordChangedAt: {
+      type: Date,
+    },
   },
   {
     timestamps: true,

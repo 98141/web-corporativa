@@ -27,15 +27,15 @@ const FORMULA_LABELS = {
 const lightPopulate = [
   { path: "project.category", select: "name slug" },
   { path: "project.product", select: "name slug" },
-  { path: "assignedTo", select: "name email" },
+  { path: "assignedTo", select: "name email avatar" },
 ];
 
 const detailPopulate = [
   { path: "project.category", select: "name slug active" },
   { path: "project.product", select: "name slug published" },
-  { path: "assignedTo", select: "name email" },
-  { path: "internalNotes.author", select: "name email" },
-  { path: "history.changedBy", select: "name email" },
+  { path: "assignedTo", select: "name email avatar" },
+  { path: "internalNotes.author", select: "name email avatar" },
+  { path: "history.changedBy", select: "name email avatar" },
 ];
 
 function toQuoteDetailData(quote) {

@@ -21,6 +21,7 @@ const FaqsPage = lazy(() => import("../pages/admin/FaqsPage"));
 const TestimonialsPage = lazy(() => import("../pages/admin/TestimonialsPage"));
 const ContactInfoPage = lazy(() => import("../pages/admin/ContactInfoPage"));
 const LegalPage = lazy(() => import("../pages/admin/LegalPage"));
+const ProfilePage = lazy(() => import("../pages/admin/ProfilePage"));
 
 const HomePage = lazy(() => import("../pages/public/HomePage"));
 const AboutPage = lazy(() => import("../pages/public/AboutPage"));
@@ -34,6 +35,9 @@ const ProductDetailPage = lazy(() => import("../pages/public/ProductDetailPage")
 const ProcessPage = lazy(() => import("../pages/public/ProcessPage"));
 const ContactPage = lazy(() => import("../pages/public/ContactPage"));
 const FaqPage = lazy(() => import("../pages/public/FaqPage"));
+const PublicTestimonialsPage = lazy(
+  () => import("../pages/public/TestimonialsPage")
+);
 const PrivacyPage = lazy(() => import("../pages/public/PrivacyPage"));
 const TermsPage = lazy(() => import("../pages/public/TermsPage"));
 const NotFoundPage = lazy(() => import("../pages/public/NotFoundPage"));
@@ -59,6 +63,7 @@ function AppRoutes() {
             <Route index element={<DashboardPage />} />
             <Route path="solicitudes" element={<QuotesPageWithStats />} />
             <Route path="solicitudes/:id" element={<QuoteDetailWithStats />} />
+            <Route path="perfil" element={<ProfilePage />} />
 
             <Route element={<ProtectedRoute roles={["superadmin", "admin"]} />}>
               <Route path="productos" element={<AdminProductsPage />} />
@@ -93,6 +98,7 @@ function AppRoutes() {
           <Route path="proceso-de-maquila" element={<ProcessPage />} />
           <Route path="contacto" element={<ContactPage />} />
           <Route path="preguntas-frecuentes" element={<FaqPage />} />
+          <Route path="testimonios" element={<PublicTestimonialsPage />} />
           <Route path="politica-de-privacidad" element={<PrivacyPage />} />
           <Route path="terminos" element={<TermsPage />} />
           <Route path="*" element={<NotFoundPage />} />
