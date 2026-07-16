@@ -9,7 +9,7 @@ const router = express.Router();
 
 const uploadContext = {
   kind: "image",
-  maxFileSizeMb: 3,
+  maxFileSizeMb: 7,
   maxFiles: 1,
 };
 

@@ -22,7 +22,7 @@ function ImageUploader({
   onChange,
   multiple = false,
   maxFiles = 8,
-  maxBytes = 3 * 1024 * 1024,
+  maxBytes = 7 * 1024 * 1024,
   acceptedTypes = DEFAULT_TYPES,
   disabled = false,
   reorderable = false,

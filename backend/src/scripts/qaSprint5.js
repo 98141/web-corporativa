@@ -359,7 +359,7 @@ async function main() {
   const heavyForm = new FormData();
   heavyForm.append(
     "image",
-    new Blob([Buffer.alloc(3 * 1024 * 1024 + 1024, 1)], { type: "image/jpeg" }),
+    new Blob([Buffer.alloc(7 * 1024 * 1024 + 1024, 1)], { type: "image/jpeg" }),
     "heavy.jpg"
   );
   const heavyRes = await req("POST", "/uploads", {
@@ -368,7 +368,7 @@ async function main() {
   });
   record(
     "Errores",
-    "Imagen >3MB → mensaje tamaño",
+    "Imagen >7MB → mensaje tamaño",
     heavyRes.status === 400 &&
       /tamaño|MB|peso/i.test(heavyRes.payload?.message || ""),
     heavyRes.payload?.message
