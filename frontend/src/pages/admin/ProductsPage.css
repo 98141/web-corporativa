@@ -1,6 +1,6 @@
 .products-admin__filters {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-sm);
   margin-bottom: var(--space-md);
 }
@@ -40,8 +40,22 @@
   cursor: not-allowed;
 }
 
+.products-admin__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  color: var(--color-gray);
+  font-size: var(--text-sm);
+}
+
 @media (max-width: 900px) {
   .products-admin__filters {
     grid-template-columns: 1fr;
+  }
+
+  .products-admin__pagination {
+    flex-wrap: wrap;
   }
 }

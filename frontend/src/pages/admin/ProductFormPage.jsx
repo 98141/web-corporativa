@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useBlocker, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import Button from "../../components/common/Button/Button";
-import ConfirmModal from "../../components/ui/ConfirmModal/ConfirmModal";
 import Card from "../../components/common/Card/Card";
 import Input from "../../components/common/Input/Input";
 import Select from "../../components/common/Select/Select";
@@ -16,6 +15,7 @@ import {
 } from "../../services/products.service";
 import { getErrorFields } from "../../utils/formErrors";
 import { slugify } from "../../utils/slugify";
+import useUnsavedChanges from "../../hooks/useUnsavedChanges";
 import "./catalogAdmin.css";
 import "./ProductFormPage.css";
 
@@ -116,42 +116,15 @@ function ProductFormPage() {
   const [slugLocked, setSlugLocked] = useState(false);
   const [slugManual, setSlugManual] = useState(false);
   const [customTag, setCustomTag] = useState("");
-  const [leaveOpen, setLeaveOpen] = useState(false);
   const [productId, setProductId] = useState(id || null);
 
   const baselineRef = useRef(snapshotForm(EMPTY_FORM));
-  const allowLeaveRef = useRef(false);
 
   const isDirty = useMemo(
     () => snapshotForm(form) !== baselineRef.current,
     [form]
   );
-
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      isDirty &&
-      !allowLeaveRef.current &&
-      currentLocation.pathname !== nextLocation.pathname
-  );
-
-  useEffect(() => {
-    if (blocker.state === "blocked") {
-      setLeaveOpen(true);
-    }
-  }, [blocker.state]);
-
-  useEffect(() => {
-    function onBeforeUnload(event) {
-      if (!isDirty || allowLeaveRef.current) {
-        return;
-      }
-      event.preventDefault();
-      event.returnValue = "";
-    }
-
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [isDirty]);
+  const { confirmExit, clearDirty } = useUnsavedChanges(isDirty);
 
   useEffect(() => {
     async function bootstrap() {
@@ -348,21 +321,17 @@ function ProductFormPage() {
       setForm(nextForm);
       baselineRef.current = snapshotForm(nextForm);
       setProductId(saved._id);
+      clearDirty();
 
       if (publish) {
         setSlugLocked(true);
-        allowLeaveRef.current = true;
         navigate("/admin/productos");
         return;
       }
 
       // Borrador: permanecer en el editor (si era nuevo → /:id/editar)
       if (!id || id !== saved._id) {
-        allowLeaveRef.current = true;
         navigate(`/admin/productos/${saved._id}/editar`, { replace: true });
-        queueMicrotask(() => {
-          allowLeaveRef.current = false;
-        });
       }
     } catch (error) {
       const fields = getErrorFields(error);
@@ -383,32 +352,7 @@ function ProductFormPage() {
   }
 
   function requestLeave() {
-    if (isDirty) {
-      setLeaveOpen(true);
-      return;
-    }
-
-    allowLeaveRef.current = true;
-    navigate("/admin/productos");
-  }
-
-  function confirmLeave() {
-    setLeaveOpen(false);
-    allowLeaveRef.current = true;
-
-    if (blocker.state === "blocked") {
-      blocker.proceed();
-      return;
-    }
-
-    navigate("/admin/productos");
-  }
-
-  function cancelLeave() {
-    setLeaveOpen(false);
-    if (blocker.state === "blocked") {
-      blocker.reset();
-    }
+    confirmExit(() => navigate("/admin/productos"));
   }
 
   if (loading) {
@@ -677,16 +621,6 @@ function ProductFormPage() {
         </div>
       </div>
 
-      <ConfirmModal
-        open={leaveOpen}
-        title="Cambios sin guardar"
-        message="Tienes cambios sin guardar. Si sales ahora, se perderán."
-        variant="danger"
-        confirmText="Salir sin guardar"
-        cancelText="Seguir editando"
-        onCancel={cancelLeave}
-        onConfirm={confirmLeave}
-      />
     </section>
   );
 }

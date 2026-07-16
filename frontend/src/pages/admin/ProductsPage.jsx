@@ -37,6 +37,21 @@ function categoryIdOf(product) {
   return String(product.category?._id || product.category || "");
 }
 
+function sortNewestProducts(list) {
+  return [...list].sort((a, b) => {
+    const dateA = new Date(a.createdAt || 0).getTime();
+    const dateB = new Date(b.createdAt || 0).getTime();
+    const timeA = Number.isFinite(dateA) ? dateA : 0;
+    const timeB = Number.isFinite(dateB) ? dateB : 0;
+
+    if (timeA !== timeB) {
+      return timeB - timeA;
+    }
+
+    return String(b._id || "").localeCompare(String(a._id || ""));
+  });
+}
+
 function moveWithinCategory(list, id, direction, updatedItem) {
   const sorted = sortProducts(list);
   const product = sorted.find((item) => item._id === id);
@@ -75,6 +90,8 @@ function ProductsPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
@@ -90,7 +107,7 @@ function ProductsPage() {
           listProductsAllRequest(),
           listCategoriesAllRequest(),
         ]);
-        setProducts(sortProducts(productsResponse.data || []));
+        setProducts(productsResponse.data || []);
         setCategories(categoriesResponse.data || []);
       } catch {
         // Toast del interceptor
@@ -101,7 +118,7 @@ function ProductsPage() {
   }, []);
 
   const filtered = useMemo(() => {
-    return sortProducts(products).filter((product) => {
+    const matches = products.filter((product) => {
       if (categoryFilter && categoryIdOf(product) !== categoryFilter) {
         return false;
       }
@@ -132,7 +149,25 @@ function ProductsPage() {
 
       return true;
     });
+
+    return sortNewestProducts(matches);
   }, [products, categoryFilter, statusFilter, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const visibleProducts = useMemo(() => {
+    const start = (page - 1) * pageSize;
+    return filtered.slice(start, start + pageSize);
+  }, [filtered, page, pageSize]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [categoryFilter, statusFilter, search, pageSize]);
+
+  useEffect(() => {
+    if (page > totalPages) {
+      setPage(totalPages);
+    }
+  }, [page, totalPages]);
 
   function canMove(product, direction) {
     const siblings = sortProducts(products).filter(
@@ -265,6 +300,19 @@ function ProductsPage() {
           value={searchInput}
           onChange={(event) => setSearchInput(event.target.value)}
         />
+
+        <Select
+          label="Productos por página"
+          name="pageSize"
+          value={pageSize}
+          onChange={(event) => setPageSize(Number(event.target.value))}
+        >
+          {[10, 20, 50, 100].map((size) => (
+            <option key={size} value={size}>
+              {size}
+            </option>
+          ))}
+        </Select>
       </div>
 
       <div className="catalog-admin__table-wrap">
@@ -276,7 +324,7 @@ function ProductsPage() {
           <table className="catalog-admin__table">
             <thead>
               <tr>
-                <th>Orden</th>
+                <th>Orden público</th>
                 <th>Imagen</th>
                 <th>Nombre</th>
                 <th>Categoría</th>
@@ -287,7 +335,7 @@ function ProductsPage() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((product) => {
+              {visibleProducts.map((product) => {
                 const cover = product.images?.[0] || "";
                 const thumb = cover
                   ? resolveMediaUrl(toThumbPath(cover))
@@ -407,6 +455,32 @@ function ProductsPage() {
           </table>
         )}
       </div>
+
+      {filtered.length > 0 ? (
+        <div className="products-admin__pagination">
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={page <= 1}
+            onClick={() => setPage((current) => current - 1)}
+          >
+            Anterior
+          </Button>
+          <span>
+            Página {page} de {totalPages} · {filtered.length} productos
+          </span>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={page >= totalPages}
+            onClick={() => setPage((current) => current + 1)}
+          >
+            Siguiente
+          </Button>
+        </div>
+      ) : null}
 
       <ConfirmModal
         open={Boolean(deleteTarget)}

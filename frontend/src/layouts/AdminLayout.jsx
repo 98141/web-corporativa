@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import Sidebar from "../components/layout/Sidebar/Sidebar";
 import Button from "../components/common/Button/Button";
 import ConfirmModal from "../components/ui/ConfirmModal/ConfirmModal";
 import { useAuth } from "../context/AuthContext";
+import { UnsavedChangesProvider } from "../context/UnsavedChangesContext";
+import useUnsavedChangesContext from "../hooks/useUnsavedChangesContext";
 import { getQuoteStatsRequest } from "../services/quotes.service";
 import "./AdminLayout.css";
 
-function AdminLayout() {
+function AdminLayoutContent() {
   const { user, roleLabel, logout } = useAuth();
+  const { isDirty, requestExit } = useUnsavedChangesContext();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [newQuotesCount, setNewQuotesCount] = useState(0);
@@ -31,6 +36,28 @@ function AdminLayout() {
     refreshStats();
   }, [refreshStats]);
 
+  function handleSidebarNavigation(event, to) {
+    if (location.pathname === to) {
+      setMenuOpen(false);
+      return;
+    }
+
+    if (!isDirty) {
+      setMenuOpen(false);
+      return;
+    }
+
+    event.preventDefault();
+    requestExit(() => {
+      setMenuOpen(false);
+      navigate(to);
+    });
+  }
+
+  function requestLogout() {
+    requestExit(() => setConfirmLogout(true));
+  }
+
   return (
     <div className="admin-shell">
       <div
@@ -42,6 +69,7 @@ function AdminLayout() {
       <Sidebar
         open={menuOpen}
         onNavigate={() => setMenuOpen(false)}
+        onBeforeNavigate={handleSidebarNavigation}
         newQuotesCount={newQuotesCount}
       />
 
@@ -69,7 +97,7 @@ function AdminLayout() {
               <strong>{user?.name}</strong>
               <span>{roleLabel}</span>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => setConfirmLogout(true)}>
+            <Button variant="ghost" size="sm" onClick={requestLogout}>
               Cerrar sesión
             </Button>
           </div>
@@ -92,6 +120,14 @@ function AdminLayout() {
         }}
       />
     </div>
+  );
+}
+
+function AdminLayout() {
+  return (
+    <UnsavedChangesProvider>
+      <AdminLayoutContent />
+    </UnsavedChangesProvider>
   );
 }
 

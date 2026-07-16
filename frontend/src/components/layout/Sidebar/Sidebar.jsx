@@ -14,7 +14,12 @@ const CONTENT_LINKS = [
   { to: "/admin/legales", label: "Legales" },
 ];
 
-function Sidebar({ open = false, onNavigate, newQuotesCount = 0 }) {
+function Sidebar({
+  open = false,
+  onNavigate,
+  onBeforeNavigate,
+  newQuotesCount = 0,
+}) {
   const { hasRole } = useAuth();
   const location = useLocation();
   const canManageContent = hasRole("superadmin", "admin");
@@ -82,6 +87,13 @@ function Sidebar({ open = false, onNavigate, newQuotesCount = 0 }) {
     },
   ];
 
+  function handleLinkClick(event, to) {
+    onBeforeNavigate?.(event, to);
+    if (!event.defaultPrevented) {
+      onNavigate?.();
+    }
+  }
+
   function renderLink(link) {
     return (
       <NavLink
@@ -89,7 +101,7 @@ function Sidebar({ open = false, onNavigate, newQuotesCount = 0 }) {
         to={link.to}
         end={link.end}
         className="admin-sidebar__link"
-        onClick={onNavigate}
+        onClick={(event) => handleLinkClick(event, link.to)}
       >
         <NavIcon name={link.icon} />
         <span className="admin-sidebar__label">{link.label}</span>
@@ -144,7 +156,7 @@ function Sidebar({ open = false, onNavigate, newQuotesCount = 0 }) {
                     key={link.to}
                     to={link.to}
                     className="admin-sidebar__sublink"
-                    onClick={onNavigate}
+                    onClick={(event) => handleLinkClick(event, link.to)}
                   >
                     {link.label}
                   </NavLink>
