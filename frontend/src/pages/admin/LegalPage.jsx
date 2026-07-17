@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import Button from "../../components/common/Button/Button";
-import Textarea from "../../components/common/Textarea/Textarea";
+import RichTextEditor from "../../components/ui/RichTextEditor/RichTextEditor";
 import { useToast } from "../../context/ToastContext";
 import {
   listContentRequest,
@@ -112,13 +112,12 @@ function LegalPage() {
         >
           <h3>{doc.title}</h3>
           <p className="content-admin__hint">{doc.hint}</p>
-          <Textarea
-            label="Contenido (HTML)"
-            name={doc.key}
-            rows={18}
+          <RichTextEditor
+            label="Contenido"
             value={values[doc.key] || ""}
-            onChange={(event) => updateField(doc.key, event.target.value)}
+            onChange={(value) => updateField(doc.key, value)}
             error={errors[doc.key]}
+            hint="Usa negrita, cursiva y listas. El formato se limpia de forma segura al guardar."
           />
           <div className="content-admin__section-actions">
             <Button type="submit" loading={savingId === doc.id}>

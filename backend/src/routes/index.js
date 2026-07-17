@@ -13,6 +13,7 @@ const faqsRoutes = require("./faqs.routes");
 const testimonialsRoutes = require("./testimonials.routes");
 const contactInfoRoutes = require("./contactInfo.routes");
 const configRoutes = require("./config.routes");
+const aboutSectionsRoutes = require("./aboutSections.routes");
 
 const router = express.Router();
 
@@ -30,5 +31,6 @@ router.use("/faqs", faqsRoutes);
 router.use("/testimonials", testimonialsRoutes);
 router.use("/contact-info", contactInfoRoutes);
 router.use("/config", configRoutes);
+router.use("/about-sections", aboutSectionsRoutes);
 
 module.exports = router;

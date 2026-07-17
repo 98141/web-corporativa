@@ -38,7 +38,7 @@ cd backend
 npm run migrate:cloudinary
 ```
 
-El script sube cada referencia `/uploads/images/...` de Product, Category, Service, SiteContent, Testimonial y ProcessStep, actualiza la BD con la URL de entrega Cloudinary y deja un reporte migrados/fallidos/omitidos. Es **idempotente** (omite URLs ya de Cloudinary). **No** borra los archivos locales: verifique el sitio y limpie `uploads/images` a mano.
+El script sube cada referencia `/uploads/images/...` de Product, Category, Service, SiteContent, Testimonial, ProcessStep y AboutSection, actualiza la BD con la URL de entrega Cloudinary y deja un reporte migrados/fallidos/omitidos. Es **idempotente** (omite URLs ya de Cloudinary). **No** borra los archivos locales: verifique el sitio y limpie `uploads/images` a mano.
 
 ## CSP
 

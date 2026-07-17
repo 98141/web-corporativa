@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Button from "../../components/common/Button/Button";
 import Card from "../../components/common/Card/Card";
 import Seo from "../../components/seo/Seo";
@@ -6,29 +6,110 @@ import RichText from "../../components/content/RichText";
 import Lightbox from "../../components/content/Lightbox";
 import CatalogMedia from "../../components/catalog/CatalogMedia";
 import { listContentRequest } from "../../services/content.service";
-import {
-  collectGalleryImages,
-  readContentImage,
-  readContentValue,
-} from "../../utils/content";
+import { listPublicAboutSectionsRequest } from "../../services/aboutSections.service";
+import { collectGalleryImages } from "../../utils/content";
 import { resolveMediaUrl, toThumbPath } from "../../utils/mediaUrl";
 import "./AboutPage.css";
 import "./publicPages.css";
 import "../../components/catalog/CatalogMedia.css";
 
+function Reveal({ children, className = "" }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return undefined;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (reducedMotion || !("IntersectionObserver" in window)) {
+      node.classList.add("is-visible");
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -5% 0px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref} className={`about-page__reveal ${className}`.trim()}>
+      {children}
+    </div>
+  );
+}
+
+function groupSections(sections) {
+  const groups = [];
+  let imageRun = 0;
+
+  sections.forEach((section) => {
+    if (section.style === "tarjeta") {
+      imageRun = 0;
+      const previous = groups.at(-1);
+      if (previous?.type === "cards") {
+        previous.sections.push(section);
+      } else {
+        groups.push({ type: "cards", sections: [section] });
+      }
+      return;
+    }
+
+    if (section.style === "imagen") {
+      groups.push({
+        type: "image",
+        section,
+        imageSide: imageRun % 2 === 0 ? "left" : "right",
+      });
+      imageRun += 1;
+      return;
+    }
+
+    imageRun = 0;
+    groups.push({ type: "text", section });
+  });
+
+  return groups;
+}
+
+function SectionHeading({ section, level = "h2" }) {
+  const Heading = level;
+  return (
+    <header className="about-page__section-heading">
+      {section.subtitle ? (
+        <p className="about-page__eyebrow">{section.subtitle}</p>
+      ) : null}
+      <Heading>{section.title}</Heading>
+    </header>
+  );
+}
+
 function AboutPage() {
-  const [content, setContent] = useState(null);
+  const [sections, setSections] = useState([]);
+  const [content, setContent] = useState({});
   const [loading, setLoading] = useState(true);
   const [lightboxSrc, setLightboxSrc] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await listContentRequest("nosotros.", {
-        skipLoading: true,
-      });
-      setContent(response.data || {});
+      const [sectionsResponse, contentResponse] = await Promise.all([
+        listPublicAboutSectionsRequest(),
+        listContentRequest("nosotros.galeria.", { skipLoading: true }),
+      ]);
+      setSections(sectionsResponse.data || []);
+      setContent(contentResponse.data || {});
     } catch {
+      setSections([]);
       setContent({});
     } finally {
       setLoading(false);
@@ -39,9 +120,8 @@ function AboutPage() {
     load();
   }, [load]);
 
+  const groups = useMemo(() => groupSections(sections), [sections]);
   const gallery = collectGalleryImages(content, "nosotros.galeria.");
-  const infraImage = gallery[0] || readContentImage(content, "home.infra.image");
-  const qualityImage = gallery[1] || gallery[0] || "";
 
   return (
     <div className="about-page">
@@ -61,111 +141,75 @@ function AboutPage() {
         </div>
       </section>
 
-      <section className="public-page__section">
-        <div className="container about-page__intro">
-          {loading ? (
-            <div className="public-page__skel" aria-hidden="true">
-              <div className="public-page__skel-line public-page__skel-line--title" />
-              <div className="public-page__skel-line" />
-              <div className="public-page__skel-line" />
-            </div>
-          ) : (
-            <RichText html={readContentValue(content, "nosotros.intro")} />
-          )}
-        </div>
-      </section>
-
-      <section className="public-page__section public-page__section--muted">
-        <div className="container">
-          <header className="public-page__section-head">
-            <h2>Nuestra historia</h2>
-          </header>
-          {loading ? (
-            <div className="public-page__skel" aria-hidden="true">
-              <div className="public-page__skel-line" />
-              <div className="public-page__skel-line" />
-            </div>
-          ) : (
-            <RichText html={readContentValue(content, "nosotros.historia")} />
-          )}
-        </div>
-      </section>
-
-      <section className="public-page__section">
-        <div className="container">
-          <header className="public-page__section-head">
-            <h2>Misión, visión y valores</h2>
-          </header>
-          {loading ? (
-            <div className="about-page__cards about-page__cards--skel" aria-hidden="true">
-              {Array.from({ length: 3 }).map((_, index) => (
-                <div key={index} className="public-page__skel-line public-page__skel-line--title" />
-              ))}
-            </div>
-          ) : (
-            <div className="about-page__cards">
-              <Card className="about-page__card">
-                <h3>Misión</h3>
-                <RichText html={readContentValue(content, "nosotros.mision")} />
-              </Card>
-              <Card className="about-page__card">
-                <h3>Visión</h3>
-                <RichText html={readContentValue(content, "nosotros.vision")} />
-              </Card>
-              <Card className="about-page__card">
-                <h3>Valores</h3>
-                <RichText html={readContentValue(content, "nosotros.valores")} />
-              </Card>
-            </div>
-          )}
-        </div>
-      </section>
-
-      <section className="public-page__section public-page__section--muted">
-        <div className="container about-page__split-stack">
-          <div className="about-page__split about-page__split--image-left">
-            <CatalogMedia
-              className="about-page__split-media"
-              src={infraImage}
-              alt="Infraestructura Naisad"
-              ratio="4/3"
-              preferThumb
-            />
-            <div className="about-page__split-copy">
-              <h2>Infraestructura</h2>
-              {loading ? (
-                <div className="public-page__skel" aria-hidden="true">
-                  <div className="public-page__skel-line" />
-                  <div className="public-page__skel-line" />
-                </div>
-              ) : (
-                <RichText html={readContentValue(content, "nosotros.infraestructura")} />
-              )}
-            </div>
+      {loading ? (
+        <section className="public-page__section">
+          <div className="container public-page__skel" aria-hidden="true">
+            <div className="public-page__skel-line public-page__skel-line--title" />
+            <div className="public-page__skel-line" />
+            <div className="public-page__skel-line" />
           </div>
+        </section>
+      ) : (
+        groups.map((group, index) => {
+          const muted = index % 2 === 1;
+          const sectionClass = `public-page__section about-page__dynamic-block ${
+            muted ? "public-page__section--muted" : ""
+          }`;
 
-          <div className="about-page__split about-page__split--image-right">
-            <div className="about-page__split-copy">
-              <h2>Calidad</h2>
-              {loading ? (
-                <div className="public-page__skel" aria-hidden="true">
-                  <div className="public-page__skel-line" />
-                  <div className="public-page__skel-line" />
-                </div>
-              ) : (
-                <RichText html={readContentValue(content, "nosotros.calidad")} />
-              )}
-            </div>
-            <CatalogMedia
-              className="about-page__split-media"
-              src={qualityImage}
-              alt="Calidad Naisad"
-              ratio="4/3"
-              preferThumb
-            />
-          </div>
-        </div>
-      </section>
+          if (group.type === "cards") {
+            return (
+              <section key={`cards-${group.sections[0]._id}`} className={sectionClass}>
+                <Reveal className="container">
+                  <div className="about-page__cards">
+                    {group.sections.map((section) => (
+                      <Card key={section._id} className="about-page__card">
+                        <SectionHeading section={section} level="h3" />
+                        <RichText html={section.content} />
+                      </Card>
+                    ))}
+                  </div>
+                </Reveal>
+              </section>
+            );
+          }
+
+          if (group.type === "image") {
+            const section = group.section;
+            return (
+              <section key={section._id} className={sectionClass}>
+                <Reveal
+                  className={`container about-page__split about-page__split--image-${group.imageSide}`}
+                >
+                  <div className="about-page__split-media-wrap">
+                    <span className="about-page__media-accent" aria-hidden="true" />
+                    <CatalogMedia
+                      className="about-page__split-media"
+                      src={section.image}
+                      alt={section.title}
+                      ratio="4/3"
+                      preferThumb
+                    />
+                  </div>
+                  <div className="about-page__split-copy">
+                    <SectionHeading section={section} />
+                    <RichText html={section.content} />
+                  </div>
+                </Reveal>
+              </section>
+            );
+          }
+
+          const section = group.section;
+          return (
+            <section key={section._id} className={sectionClass}>
+              <Reveal className="container about-page__text-block">
+                <SectionHeading section={section} />
+                <RichText html={section.content} />
+              </Reveal>
+            </section>
+          );
+        })
+      )}
 
       {loading || gallery.length > 0 ? (
         <section className="public-page__section">
@@ -183,7 +227,7 @@ function AboutPage() {
               </div>
             ) : (
               <div className="about-page__gallery">
-                  {gallery.map((image, index) => {
+                {gallery.map((image, index) => {
                   const thumb = resolveMediaUrl(toThumbPath(image));
                   return (
                     <button

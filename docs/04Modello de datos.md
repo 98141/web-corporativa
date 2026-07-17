@@ -154,6 +154,29 @@ Lista blanca: `backend/src/config/contentKeys.js`.
 Galería Nosotros: `nosotros.galeria.1` … `nosotros.galeria.8` (type image por slot).
 Legales: `legal.privacidad`, `legal.terminos` (richtext; plantilla Ley 1581 — revisar con cliente). Admin: `/admin/legales`.
 
+Los valores `type: richtext` se sanitizan en servidor con lista blanca estricta
+`p, br, strong, em, ul, ol, li`, sin atributos (D-029).
+
+AboutSection — ✅ (D-028)
+
+js{
+  title:    { type: String, required: true, maxlength: 160 },
+  subtitle: { type: String, maxlength: 200 },
+  content:  { type: String },                                  // HTML sanitizado
+  image:    { type: String },
+  style:    { type: String, enum: ['imagen','tarjeta','texto'] },
+  order:    { type: Number, default: 0 },
+  active:   { type: Boolean, default: true },
+  deleted:  { type: Boolean, default: false },                 // borrado lógico
+  timestamps: true
+}
+
+`style` es automático: con `image` se fuerza `imagen`; sin imagen, `imagen`
+se normaliza a `texto`, mientras `tarjeta` puede elegirse manualmente. La
+página `/nosotros` usa esta colección; las claves históricas
+`nosotros.intro` … `nosotros.calidad` no se borran, pero dejan de renderizarse.
+La galería conserva `nosotros.galeria.1` … `nosotros.galeria.8`.
+
 FAQ — ✅ (Sprint 4)
 
 js{

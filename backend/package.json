@@ -13,7 +13,9 @@
     "explain:indexes": "node src/scripts/explainIndexes.js",
     "qa:sprint5": "node src/scripts/qaSprint5.js",
     "qa:d030": "node src/scripts/qaD030.js",
+    "qa:about": "node src/scripts/qaAboutSections.js",
     "migrate:cloudinary": "node scripts/migrate-images-cloudinary.js",
+    "migrate:about": "node src/scripts/migrateAboutSections.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -25,7 +27,6 @@
     "cloudinary": "^2.10.0",
     "compression": "^1.8.1",
     "cors": "^2.8.6",
-    "dompurify": "^3.4.12",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "express-mongo-sanitize": "^2.2.0",
@@ -33,12 +34,12 @@
     "express-validator": "^7.3.2",
     "file-type": "^21.3.4",
     "helmet": "^8.2.0",
-    "jsdom": "^29.1.1",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.7.3",
     "morgan": "^1.11.0",
     "multer": "^2.2.0",
     "nodemailer": "^9.0.3",
+    "sanitize-html": "^2.17.6",
     "sharp": "^0.35.3"
   },
   "devDependencies": {

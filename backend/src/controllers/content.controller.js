@@ -47,7 +47,16 @@ async function upsertContent(req, res, next) {
     }
 
     const meta = getContentKeyMeta(key);
-    const type = req.body.type || meta.type || "text";
+    const type = meta.type || "text";
+
+    if (req.body.type && req.body.type !== type) {
+      return fail(
+        res,
+        `La clave '${key}' requiere contenido de tipo ${type}. Corrige el tipo e intenta de nuevo.`,
+        400,
+        { fields: { type: `Esta clave solo admite el tipo ${type}.` } }
+      );
+    }
 
     if (!SiteContent.CONTENT_TYPES.includes(type)) {
       return fail(

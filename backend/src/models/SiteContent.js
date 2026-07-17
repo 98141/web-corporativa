@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { sanitizeHtml } = require("../utils/sanitizeHtml");
 
 const CONTENT_TYPES = ["text", "richtext", "image", "link"];
 
@@ -30,6 +31,12 @@ const siteContentSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+siteContentSchema.pre("validate", function sanitizeRichText() {
+  if (this.type === "richtext" && this.isModified("value")) {
+    this.value = sanitizeHtml(this.value);
+  }
+});
 
 siteContentSchema.statics.CONTENT_TYPES = CONTENT_TYPES;
 

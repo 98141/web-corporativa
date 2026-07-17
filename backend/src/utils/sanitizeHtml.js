@@ -1,11 +1,15 @@
-const createDOMPurify = require("dompurify");
-const { JSDOM } = require("jsdom");
+const sanitize = require("sanitize-html");
 
-const window = new JSDOM("").window;
-const DOMPurify = createDOMPurify(window);
+const ALLOWED_TAGS = ["p", "br", "strong", "em", "ul", "ol", "li"];
 
 function sanitizeHtml(html) {
-  return DOMPurify.sanitize(String(html || ""));
+  return sanitize(String(html || ""), {
+    allowedTags: ALLOWED_TAGS,
+    allowedAttributes: {},
+    disallowedTagsMode: "discard",
+    allowedSchemes: [],
+    enforceHtmlBoundary: true,
+  }).trim();
 }
 
-module.exports = { sanitizeHtml };
+module.exports = { ALLOWED_TAGS, sanitizeHtml };

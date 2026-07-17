@@ -130,6 +130,13 @@ Contenido del sitio — ✅ (Sprint 4)
 | ------------------------------------------ | ------------------------- | --------- | ----------------------------------------------------------------------------------------- |
 | GET                                        | /content                  | 🌐        | Contenido por claves. Query `prefix` (ej. `home.`) → `{ key: { value, image, type } }`.   |
 | PUT                                        | /content/:key             | 🔐 admin+ | Upsert. **Lista blanca** en `backend/src/config/contentKeys.js`; clave desconocida → 400. |
+| GET                                        | /about-sections           | 🌐        | Secciones activas de Nosotros, orden ascendente.                                          |
+| GET                                        | /about-sections/all       | 🔐 admin+ | Secciones activas e inactivas; excluye borrado lógico.                                    |
+| POST                                       | /about-sections           | 🔐 admin+ | Crear `{ title, subtitle, content, image, style, active }`.                                |
+| PUT                                        | /about-sections/:id       | 🔐 admin+ | Actualizar sección; con imagen se fuerza `style: imagen`.                                 |
+| PATCH                                      | /about-sections/:id/order | 🔐 admin+ | Reordenar con `{ direction: "up"|"down" }`.                                               |
+| PATCH                                      | /about-sections/:id/active | 🔐 admin+ | Activar/desactivar con `{ active }`.                                                      |
+| DELETE                                     | /about-sections/:id       | 🔐 admin+ | Borrado lógico (`deleted: true`, `active: false`).                                        |
 | GET                                        | /process-steps            | 🌐        | Etapas activas, orden asc.                                                                |
 | GET                                        | /process-steps/all        | 🔐 admin+ | Todas.                                                                                    |
 | POST                                       | /process-steps            | 🔐 admin+ | Crear.                                                                                    |
@@ -149,7 +156,24 @@ Contenido del sitio — ✅ (Sprint 4)
 
 **Legales:** claves `legal.privacidad` y `legal.terminos` (richtext). Edición en `/admin/legales` (módulo dedicado; no mezclado con Nosotros). Seed incluye plantilla colombiana con aviso `[REVISAR CON EL CLIENTE ANTES DE PUBLICAR]`.
 
+**HTML administrable (D-029):** `AboutSection.content` y todo
+`SiteContent.type = richtext` se sanitizan en servidor antes de guardar.
+Solo se conservan `p`, `br`, `strong`, `em`, `ul`, `ol` y `li`, sin atributos.
+Scripts, handlers (`onerror`), iframes, estilos, enlaces e imágenes embebidas se
+eliminan aunque la petición no provenga del editor.
+
+Textareas HTML reemplazados por `RichTextEditor`: contenido de cada sección en
+`/admin/nosotros` (incluye los antiguos intro, historia, misión, visión,
+valores, infraestructura y calidad tras migración) y política/terminos en
+`/admin/legales`. Las descripciones de producto y servicio siguen siendo texto
+plano y no se renderizan como HTML.
+
 Seed: `npm run seed:content` (home._, nosotros._, legal.\*, 8 process-steps, 5 FAQs, ContactInfo placeholder).
+
+Migración D-028: `npm run migrate:about`. Es idempotente y crea siete
+secciones desde las claves históricas de Nosotros; copia las dos primeras
+imágenes disponibles de la galería a Infraestructura y Calidad sin modificar
+los ocho slots originales.
 
 Reglas transversales
 

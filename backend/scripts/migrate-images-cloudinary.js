@@ -29,6 +29,7 @@ const Service = require("../src/models/Service");
 const SiteContent = require("../src/models/SiteContent");
 const Testimonial = require("../src/models/Testimonial");
 const ProcessStep = require("../src/models/ProcessStep");
+const AboutSection = require("../src/models/AboutSection");
 
 const report = {
   migrated: [],
@@ -185,6 +186,15 @@ async function main() {
 
   const steps = await ProcessStep.find({});
   for (const doc of steps) {
+    if (await migrateStringField(doc, "image")) {
+      await doc.save();
+    }
+  }
+
+  const aboutSections = await AboutSection.find({
+    deleted: { $ne: true },
+  });
+  for (const doc of aboutSections) {
     if (await migrateStringField(doc, "image")) {
       await doc.save();
     }
