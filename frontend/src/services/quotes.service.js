@@ -20,6 +20,14 @@ export async function createQuoteRequest(formData) {
   return data;
 }
 
+export async function getPresentationsRequest(options = {}) {
+  const { data } = await api.get("/config/presentations", {
+    skipLoading: true,
+    ...options,
+  });
+  return data;
+}
+
 export async function listQuotesRequest(params = {}) {
   const { data } = await api.get("/quotes", { params });
   return data;

@@ -23,6 +23,23 @@ const attachmentSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const projectItemSchema = new mongoose.Schema(
+  {
+    category: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Category",
+      required: [true, "La categoría del ítem es obligatoria"],
+    },
+    products: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Product",
+      },
+    ],
+  },
+  { _id: false }
+);
+
 const quoteRequestSchema = new mongoose.Schema(
   {
     contact: {
@@ -37,7 +54,6 @@ const quoteRequestSchema = new mongoose.Schema(
       category: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Category",
-        required: [true, "La categoría es obligatoria"],
       },
       product: {
         type: mongoose.Schema.Types.ObjectId,
@@ -53,6 +69,19 @@ const quoteRequestSchema = new mongoose.Schema(
       },
       estimatedQty: { type: String, trim: true },
       presentation: { type: String, trim: true },
+      items: {
+        type: [projectItemSchema],
+        default: undefined,
+      },
+      presentations: {
+        type: [String],
+        default: undefined,
+      },
+      presentationOther: {
+        type: String,
+        trim: true,
+        maxlength: [100, "La otra presentación no puede superar 100 caracteres"],
+      },
       packagingType: { type: String, trim: true },
       hasBrandDesign: { type: Boolean },
       launchDate: { type: Date },
@@ -107,6 +136,7 @@ quoteRequestSchema.index({ status: 1, createdAt: -1 });
 quoteRequestSchema.index({ createdAt: -1 });
 quoteRequestSchema.index({ assignedTo: 1, createdAt: -1 });
 quoteRequestSchema.index({ assignedTo: 1, status: 1, createdAt: -1 });
+quoteRequestSchema.index({ "project.items.category": 1, createdAt: -1 });
 quoteRequestSchema.index({ "contact.name": "text", "contact.company": "text" });
 
 quoteRequestSchema.statics.STATUS_VALUES = STATUS_VALUES;

@@ -12,6 +12,7 @@
     "seed:content": "node src/scripts/seedContent.js",
     "explain:indexes": "node src/scripts/explainIndexes.js",
     "qa:sprint5": "node src/scripts/qaSprint5.js",
+    "qa:d030": "node src/scripts/qaD030.js",
     "migrate:cloudinary": "node scripts/migrate-images-cloudinary.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },

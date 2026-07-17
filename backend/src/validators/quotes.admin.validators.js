@@ -9,6 +9,7 @@ const listQuotesValidators = [
     .isIn(QuoteRequest.STATUS_VALUES)
     .withMessage("El estado no es válido"),
   query("assignedTo").optional().isMongoId().withMessage("assignedTo no es válido"),
+  query("category").optional().isMongoId().withMessage("category no es válida"),
   query("from").optional().isISO8601().withMessage("from no es una fecha válida"),
   query("to").optional().isISO8601().withMessage("to no es una fecha válida"),
 ];

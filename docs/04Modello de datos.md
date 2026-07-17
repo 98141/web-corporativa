@@ -87,11 +87,17 @@ js{
     country: { type: String, default: 'Colombia' }
   },
   project: {
-    category:      { type: ObjectId, ref: 'Category', required: true },
-    product:       { type: ObjectId, ref: 'Product' },        // opcional (preselección)
+    items: [{
+      category: { type: ObjectId, ref: 'Category', required: true },
+      products: [{ type: ObjectId, ref: 'Product' }]
+    }],                                                        // solicitudes nuevas (D-030)
+    presentations: [String],                                  // valores de config/presentations
+    presentationOther: { type: String, maxlength: 100 },
+    category:      { type: ObjectId, ref: 'Category' },        // legado: no borrar
+    product:       { type: ObjectId, ref: 'Product' },         // legado: no borrar
     formulaSource: { type: String, enum: ['propia', 'estandar_naisad'], required: true }, // D-003
     estimatedQty:  { type: String },
-    presentation:  { type: String },
+    presentation:  { type: String },                           // legado: no borrar
     packagingType: { type: String },
     hasBrandDesign:{ type: Boolean },
     launchDate:    { type: Date },
@@ -112,6 +118,10 @@ js{
   assignedTo:    { type: ObjectId, ref: 'User' },
   history:       [{ status: String, changedBy: { type: ObjectId, ref: 'User' }, date: Date, comment: String }]
 }
+
+Compatibilidad D-030: no se migran registros históricos. Si `project.items`
+no existe, panel/correo/CSV leen `category` y `product`; si
+`project.presentations` no existe, leen `presentation`.
 
 Las solicitudes nunca se eliminan (historial comercial).
 Estados terminales: `aprobada` = venta concretada; `rechazada` = propuesta

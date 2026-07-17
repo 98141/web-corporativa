@@ -10,6 +10,7 @@ import { getErrorMessage } from "../../services/api";
 import {
   exportQuotesRequest,
   getQuoteStatsRequest,
+  listCategoriesRequest,
   listQuotesRequest,
 } from "../../services/quotes.service";
 import { listAssigneesRequest } from "../../services/users.service";
@@ -20,6 +21,7 @@ import {
   formatQuoteDate,
   getStatusBadgeClass,
 } from "../../utils/quoteLabels";
+import { getQuoteItemsSummary } from "../../utils/quoteProject";
 import "./QuotesPage.css";
 
 function QuotesPage({ onStatsChange }) {
@@ -32,6 +34,7 @@ function QuotesPage({ onStatsChange }) {
 
   const [stats, setStats] = useState(null);
   const [assignees, setAssignees] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [pages, setPages] = useState(1);
@@ -44,6 +47,7 @@ function QuotesPage({ onStatsChange }) {
       from: searchParams.get("from") || "",
       to: searchParams.get("to") || "",
       assignedTo: searchParams.get("assignedTo") || "",
+      category: searchParams.get("category") || "",
       page: Number(searchParams.get("page") || 1),
     }),
     [searchParams]
@@ -88,6 +92,7 @@ function QuotesPage({ onStatsChange }) {
       if (filters.from) params.from = filters.from;
       if (filters.to) params.to = filters.to;
       if (filters.assignedTo) params.assignedTo = filters.assignedTo;
+      if (filters.category) params.category = filters.category;
 
       const response = await listQuotesRequest(params);
       setItems(response.data.items || []);
@@ -97,6 +102,18 @@ function QuotesPage({ onStatsChange }) {
       showError(getErrorMessage(error, "No fue posible cargar las solicitudes"));
     }
   }, [filters, showError]);
+
+  useEffect(() => {
+    let cancelled = false;
+    listCategoriesRequest({ skipLoading: true })
+      .then((response) => {
+        if (!cancelled) setCategories(response.data || []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     loadStats();
@@ -142,6 +159,7 @@ function QuotesPage({ onStatsChange }) {
       if (filters.from) params.from = filters.from;
       if (filters.to) params.to = filters.to;
       if (filters.assignedTo) params.assignedTo = filters.assignedTo;
+      if (filters.category) params.category = filters.category;
 
       const response = await exportQuotesRequest(params);
       const blob = new Blob([response.data], {
@@ -217,6 +235,19 @@ function QuotesPage({ onStatsChange }) {
             </option>
           ))}
         </Select>
+        <Select
+          label="Categoría"
+          name="category"
+          value={filters.category}
+          onChange={(event) => updateParams({ category: event.target.value })}
+        >
+          <option value="">Todas</option>
+          {categories.map((category) => (
+            <option key={category._id} value={category._id}>
+              {category.name}
+            </option>
+          ))}
+        </Select>
         <Input
           label="Desde"
           name="from"
@@ -276,7 +307,9 @@ function QuotesPage({ onStatsChange }) {
               </tr>
             </thead>
             <tbody>
-              {items.map((quote) => (
+              {items.map((quote) => {
+                const projectSummary = getQuoteItemsSummary(quote);
+                return (
                 <tr key={quote._id} className={quote.status === "nueva" ? "is-new" : ""}>
                   <td>
                     <span className="quotes-page__date-cell">
@@ -289,10 +322,9 @@ function QuotesPage({ onStatsChange }) {
                   <td>{quote.contact?.company}</td>
                   <td>{quote.contact?.name}</td>
                   <td>
-                    {quote.project?.category?.name || "—"}
-                    {quote.project?.product?.name
-                      ? ` / ${quote.project.product.name}`
-                      : ""}
+                    <span title={projectSummary.detail}>
+                      {projectSummary.label}
+                    </span>
                   </td>
                   <td>
                     <span className="quote-badge quote-badge--formula">
@@ -325,7 +357,8 @@ function QuotesPage({ onStatsChange }) {
                     </Button>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         )}

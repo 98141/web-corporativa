@@ -18,6 +18,9 @@ const {
   isAdvisor,
   enforceQuoteAccess,
 } = require("../utils/quoteAccess");
+const {
+  getPresentationLabel,
+} = require("../config/presentations");
 
 const FORMULA_LABELS = {
   propia: "propia",
@@ -27,12 +30,16 @@ const FORMULA_LABELS = {
 const lightPopulate = [
   { path: "project.category", select: "name slug" },
   { path: "project.product", select: "name slug" },
+  { path: "project.items.category", select: "name slug" },
+  { path: "project.items.products", select: "name slug category" },
   { path: "assignedTo", select: "name email avatar" },
 ];
 
 const detailPopulate = [
   { path: "project.category", select: "name slug active" },
   { path: "project.product", select: "name slug published" },
+  { path: "project.items.category", select: "name slug active" },
+  { path: "project.items.products", select: "name slug category published" },
   { path: "assignedTo", select: "name email avatar" },
   { path: "internalNotes.author", select: "name email avatar" },
   { path: "history.changedBy", select: "name email avatar" },
@@ -50,34 +57,104 @@ async function createQuote(req, res, next) {
     const contact = req.body.contact || {};
     const project = req.body.project || {};
 
-    const categoryId = String(project.category || "").trim();
-    const productId = project.product ? String(project.product).trim() : null;
+    const requestedItems = Array.isArray(project.items) ? project.items : [];
+    const categoryIds = requestedItems.map((item) =>
+      String(item.category || "").trim()
+    );
 
-    const category = await Category.findOne({ _id: categoryId, active: true });
-
-    if (!category) {
-      return fail(res, "La categoría seleccionada no existe o no está activa", 400);
+    if (new Set(categoryIds).size !== categoryIds.length) {
+      return fail(
+        res,
+        "No repitas categorías. Deja cada categoría una sola vez.",
+        400
+      );
     }
 
-    let product = null;
+    const totalProducts = requestedItems.reduce(
+      (total, item) =>
+        total + (Array.isArray(item.products) ? item.products.length : 0),
+      0
+    );
+    if (requestedItems.length > 10 || totalProducts > 30) {
+      return fail(
+        res,
+        requestedItems.length > 10
+          ? "Puedes seleccionar máximo 10 categorías. Quita algunas e intenta de nuevo."
+          : "Puedes seleccionar máximo 30 productos en total. Quita algunos e intenta de nuevo.",
+        400
+      );
+    }
 
-    if (productId) {
-      product = await Product.findOne({
-        _id: productId,
-        published: true,
-      });
+    const categories = await Category.find({
+      _id: { $in: categoryIds },
+      active: true,
+    });
+    if (categories.length !== categoryIds.length) {
+      return fail(
+        res,
+        "Una de las categorías seleccionadas no existe o no está activa. Actualiza la selección e intenta de nuevo.",
+        400
+      );
+    }
 
-      if (!product) {
-        return fail(res, "El producto seleccionado no existe o no está publicado", 400);
-      }
+    const allProductIds = requestedItems.flatMap((item) =>
+      Array.isArray(item.products)
+        ? item.products.map((id) => String(id).trim())
+        : []
+    );
+    const uniqueProductIds = [...new Set(allProductIds)];
+    const products = uniqueProductIds.length
+      ? await Product.find({
+          _id: { $in: uniqueProductIds },
+          published: true,
+          deleted: { $ne: true },
+        })
+      : [];
 
-      if (product.category.toString() !== category._id.toString()) {
+    if (products.length !== uniqueProductIds.length) {
+      return fail(
+        res,
+        "Uno de los productos seleccionados no existe o no está publicado. Actualiza la selección e intenta de nuevo.",
+        400
+      );
+    }
+
+    const categoryMap = new Map(
+      categories.map((category) => [String(category._id), category])
+    );
+    const productMap = new Map(
+      products.map((product) => [String(product._id), product])
+    );
+    const items = [];
+
+    for (const requestedItem of requestedItems) {
+      const categoryId = String(requestedItem.category);
+      const productIds = Array.isArray(requestedItem.products)
+        ? requestedItem.products.map(String)
+        : [];
+
+      if (new Set(productIds).size !== productIds.length) {
         return fail(
           res,
-          "El producto seleccionado no pertenece a la categoría indicada",
+          "No repitas productos dentro de una misma categoría.",
           400
         );
       }
+
+      for (const productId of productIds) {
+        if (String(productMap.get(productId)?.category) !== categoryId) {
+          return fail(
+            res,
+            "Uno de los productos seleccionados no pertenece a la categoría indicada. Corrige la selección e intenta de nuevo.",
+            400
+          );
+        }
+      }
+
+      items.push({
+        category: categoryMap.get(categoryId)._id,
+        products: productIds.map((id) => productMap.get(id)._id),
+      });
     }
 
     const hasBrandDesignRaw = project.hasBrandDesign;
@@ -105,11 +182,15 @@ async function createQuote(req, res, next) {
         country: sanitizeString(contact.country || "Colombia", { maxLength: 80 }),
       },
       project: {
-        category: category._id,
-        product: product ? product._id : undefined,
+        items,
+        presentations: Array.isArray(project.presentations)
+          ? project.presentations
+          : [],
+        presentationOther: project.presentations?.includes("otra")
+          ? sanitizeString(project.presentationOther, { maxLength: 100 })
+          : undefined,
         formulaSource: project.formulaSource,
         estimatedQty: sanitizeString(project.estimatedQty, { maxLength: 80 }),
-        presentation: sanitizeString(project.presentation, { maxLength: 120 }),
         packagingType: sanitizeString(project.packagingType, { maxLength: 120 }),
         hasBrandDesign,
         launchDate: project.launchDate || undefined,
@@ -131,8 +212,17 @@ async function createQuote(req, res, next) {
     req.quoteAttachmentsCommitted = true;
 
     sendQuoteNotification(quote, {
-      categoryName: category.name,
-      productName: product?.name,
+      items: items.map((item) => ({
+        categoryName: categoryMap.get(String(item.category)).name,
+        productNames: item.products.map(
+          (productId) => productMap.get(String(productId)).name
+        ),
+      })),
+      presentations: (quote.project.presentations || []).map((value) =>
+        value === "otra" && quote.project.presentationOther
+          ? `Otra: ${quote.project.presentationOther}`
+          : getPresentationLabel(value)
+      ),
     })
       .then((mailResult) => {
         if (!mailResult.mailSent) {
@@ -467,6 +557,37 @@ function csvEscape(value) {
   return guarded;
 }
 
+function getQuoteRequestedItems(quote) {
+  if (quote.project?.items?.length) {
+    return quote.project.items.map((item) => ({
+      categoryName: item.category?.name || "",
+      productNames: (item.products || [])
+        .map((product) => product?.name)
+        .filter(Boolean),
+    }));
+  }
+
+  return [
+    {
+      categoryName: quote.project?.category?.name || "",
+      productNames: quote.project?.product?.name
+        ? [quote.project.product.name]
+        : [],
+    },
+  ];
+}
+
+function getQuotePresentations(quote) {
+  if (quote.project?.presentations?.length) {
+    return quote.project.presentations.map((value) =>
+      value === "otra" && quote.project.presentationOther
+        ? `Otra: ${quote.project.presentationOther}`
+        : getPresentationLabel(value)
+    );
+  }
+  return quote.project?.presentation ? [quote.project.presentation] : [];
+}
+
 async function exportQuotes(req, res, next) {
   try {
     const filter = await buildQuoteListFilter(req.query);
@@ -481,27 +602,43 @@ async function exportQuotes(req, res, next) {
       "contacto",
       "email",
       "telefono",
-      "categoria",
-      "producto",
+      "categorias",
+      "productos",
+      "presentaciones",
       "origen_formula",
       "cantidad",
       "estado",
       "responsable",
     ];
 
-    const rows = quotes.map((quote) => [
-      quote.createdAt ? new Date(quote.createdAt).toISOString() : "",
-      quote.contact?.company || "",
-      quote.contact?.name || "",
-      quote.contact?.email || "",
-      quote.contact?.phone || "",
-      quote.project?.category?.name || "",
-      quote.project?.product?.name || "",
-      FORMULA_LABELS[quote.project?.formulaSource] || quote.project?.formulaSource || "",
-      quote.project?.estimatedQty || "",
-      quote.status || "",
-      quote.assignedTo?.name || "",
-    ]);
+    const rows = quotes.map((quote) => {
+      const requestedItems = getQuoteRequestedItems(quote);
+      return [
+        quote.createdAt ? new Date(quote.createdAt).toISOString() : "",
+        quote.contact?.company || "",
+        quote.contact?.name || "",
+        quote.contact?.email || "",
+        quote.contact?.phone || "",
+        requestedItems.map((item) => item.categoryName).join(" | "),
+        requestedItems
+          .map(
+            (item) =>
+              `${item.categoryName}: ${
+                item.productNames.length
+                  ? item.productNames.join(", ")
+                  : "Sin producto específico"
+              }`
+          )
+          .join(" | "),
+        getQuotePresentations(quote).join(" | "),
+        FORMULA_LABELS[quote.project?.formulaSource] ||
+          quote.project?.formulaSource ||
+          "",
+        quote.project?.estimatedQty || "",
+        quote.status || "",
+        quote.assignedTo?.name || "",
+      ];
+    });
 
     const csv = [header, ...rows]
       .map((row) => row.map(csvEscape).join(","))

@@ -25,6 +25,10 @@ import {
   getStatusBadgeClass,
 } from "../../utils/quoteLabels";
 import {
+  getQuotePresentationLabels,
+  getQuoteRequestedItems,
+} from "../../utils/quoteProject";
+import {
   getQuoteTransitions,
   isTerminalQuoteStatus,
 } from "../../config/quoteFlow";
@@ -224,6 +228,8 @@ function QuoteDetailPage({ onStatsChange }) {
   const terminal = quote.isTerminal || isTerminalQuoteStatus(quote.status);
   const viewerFile =
     viewerIndex === null ? null : quote.project.attachments?.[viewerIndex];
+  const requestedItems = getQuoteRequestedItems(quote);
+  const presentationLabels = getQuotePresentationLabels(quote);
 
   return (
     <section className="quote-detail">
@@ -277,16 +283,33 @@ function QuoteDetailPage({ onStatsChange }) {
           </article>
 
           <article className="quote-detail__card">
+            <h3>Productos solicitados</h3>
+            <div className="quote-detail__requested-items">
+              {requestedItems.map((item, index) => (
+                <div
+                  key={item.category?._id || `${item.category?.name}-${index}`}
+                  className="quote-detail__requested-item"
+                >
+                  <strong>{item.category?.name || "Sin categoría"}</strong>
+                  <div className="quote-detail__chips">
+                    {(item.products || []).length ? (
+                      item.products.map((product) => (
+                        <span key={product._id || product.name}>
+                          {product.name}
+                        </span>
+                      ))
+                    ) : (
+                      <span>Sin producto específico</span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </article>
+
+          <article className="quote-detail__card">
             <h3>Datos del proyecto</h3>
             <dl>
-              <div>
-                <dt>Categoría</dt>
-                <dd>{quote.project.category?.name || "—"}</dd>
-              </div>
-              <div>
-                <dt>Producto</dt>
-                <dd>{quote.project.product?.name || "Sin producto"}</dd>
-              </div>
               <div>
                 <dt>Origen de fórmula</dt>
                 <dd>
@@ -299,8 +322,14 @@ function QuoteDetailPage({ onStatsChange }) {
                 <dd>{quote.project.estimatedQty || "—"}</dd>
               </div>
               <div>
-                <dt>Presentación</dt>
-                <dd>{quote.project.presentation || "—"}</dd>
+                <dt>Presentaciones</dt>
+                <dd className="quote-detail__chips">
+                  {presentationLabels.length
+                    ? presentationLabels.map((label) => (
+                        <span key={label}>{label}</span>
+                      ))
+                    : "—"}
+                </dd>
               </div>
               <div>
                 <dt>Tipo de envase</dt>

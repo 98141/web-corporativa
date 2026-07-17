@@ -1,17 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Button from "../common/Button/Button";
 import Card from "../common/Card/Card";
 import Input from "../common/Input/Input";
 import Select from "../common/Select/Select";
 import Textarea from "../common/Textarea/Textarea";
+import ConfirmModal from "../ui/ConfirmModal/ConfirmModal";
+import MultiProductSelector from "./MultiProductSelector";
 import { useToast } from "../../context/ToastContext";
 import { getErrorMessage } from "../../services/api";
 import {
   createQuoteRequest,
+  getPresentationsRequest,
   listCategoriesRequest,
   listProductsRequest,
 } from "../../services/quotes.service";
+import { getPublicProductBySlugRequest } from "../../services/catalog.public.service";
 import {
   formatFileSizeMb,
   getErrorFields,
@@ -23,6 +27,8 @@ const ALLOWED_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp
 const ALLOWED_EXTENSIONS = [".pdf", ".jpg", ".jpeg", ".png", ".webp"];
 const MAX_FILES = 3;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_ITEMS = 10;
+const MAX_PRODUCTS = 30;
 
 const INITIAL_FORM = {
   name: "",
@@ -31,11 +37,10 @@ const INITIAL_FORM = {
   phone: "",
   city: "",
   country: "Colombia",
-  category: "",
-  product: "",
   formulaSource: "",
   estimatedQty: "",
-  presentation: "",
+  presentations: [],
+  presentationOther: "",
   packagingType: "",
   hasBrandDesign: "",
   launchDate: "",
@@ -51,11 +56,10 @@ const FIELD_ORDER = [
   "phone",
   "city",
   "country",
-  "category",
-  "product",
+  "items",
   "formulaSource",
   "estimatedQty",
-  "presentation",
+  "presentations",
   "packagingType",
   "hasBrandDesign",
   "launchDate",
@@ -82,8 +86,14 @@ function mapServerErrors(message = "") {
   const lower = message.toLowerCase();
 
   if (lower.includes("correo")) errors.email = message;
-  else if (lower.includes("categoría") || lower.includes("categoria")) errors.category = message;
-  else if (lower.includes("producto")) errors.product = message;
+  else if (
+    lower.includes("categoría") ||
+    lower.includes("categoria") ||
+    lower.includes("producto")
+  )
+    errors.items = message;
+  else if (lower.includes("presentación") || lower.includes("presentacion"))
+    errors.presentations = message;
   else if (lower.includes("fórmula") || lower.includes("formula")) errors.formulaSource = message;
   else if (lower.includes("descripción") || lower.includes("descripcion")) errors.description = message;
   else if (lower.includes("tratamiento") || lower.includes("privacidad") || lower.includes("consent")) {
@@ -103,16 +113,17 @@ function QuoteForm() {
   const [errors, setErrors] = useState({});
   const [files, setFiles] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [products, setProducts] = useState([]);
+  const [selectedItems, setSelectedItems] = useState({});
+  const [productsByCategory, setProductsByCategory] = useState({});
+  const [loadingCategories, setLoadingCategories] = useState([]);
+  const [expandedCategories, setExpandedCategories] = useState([]);
+  const [presentations, setPresentations] = useState([]);
+  const [pendingRemoval, setPendingRemoval] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const fieldRefs = useRef({});
-
-  const selectedCategory = useMemo(
-    () => categories.find((item) => item._id === form.category) || null,
-    [categories, form.category]
-  );
+  const loadedCategoriesRef = useRef(new Set());
 
   useEffect(() => {
     let cancelled = false;
@@ -137,34 +148,61 @@ function QuoteForm() {
     };
   }, [showError]);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadProducts() {
-      if (!selectedCategory?.slug) {
-        setProducts([]);
+  const loadCategoryProducts = useCallback(
+    async (category) => {
+      if (!category?.slug || loadedCategoriesRef.current.has(category._id)) {
         return;
       }
 
+      loadedCategoriesRef.current.add(category._id);
+      setLoadingCategories((current) => [...current, category._id]);
       try {
-        const response = await listProductsRequest(selectedCategory.slug);
-        if (!cancelled) {
-          setProducts(response.data || []);
-        }
+        const response = await listProductsRequest(category.slug, {
+          skipLoading: true,
+        });
+        setProductsByCategory((current) => ({
+          ...current,
+          [category._id]: response.data || [],
+        }));
       } catch (error) {
-        if (!cancelled) {
-          showError(getErrorMessage(error, "No fue posible cargar los productos"));
-          setProducts([]);
-        }
+        loadedCategoriesRef.current.delete(category._id);
+        showError(
+          getErrorMessage(
+            error,
+            `No fue posible cargar los productos de ${category.name}`
+          )
+        );
+      } finally {
+        setLoadingCategories((current) =>
+          current.filter((id) => id !== category._id)
+        );
       }
-    }
+    },
+    [showError]
+  );
 
-    loadProducts();
+  useEffect(() => {
+    let cancelled = false;
+
+    getPresentationsRequest()
+      .then((response) => {
+        if (!cancelled) setPresentations(response.data || []);
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          showError(
+            getErrorMessage(
+              error,
+              "No fue posible cargar las presentaciones disponibles"
+            )
+          );
+        }
+      });
 
     return () => {
       cancelled = true;
     };
-  }, [selectedCategory, showError]);
+  }, [showError]);
 
   useEffect(() => {
     let cancelled = false;
@@ -183,26 +221,31 @@ function QuoteForm() {
       }
 
       try {
-        for (const category of categories) {
-          const response = await listProductsRequest(category.slug, {
-            skipLoading: true,
-          });
-          const match = (response.data || []).find(
-            (item) => item.slug === productSlug
+        const response = await getPublicProductBySlugRequest(productSlug, {
+          skipLoading: true,
+        });
+        const product = response.data;
+        const category = categories.find(
+          (item) => item._id === product?.category?._id
+        );
+
+        if (product && category && !cancelled) {
+          await loadCategoryProducts(category);
+          setSelectedItems((current) => ({
+            ...current,
+            [category._id]: Array.from(
+              new Set([...(current[category._id] || []), product._id])
+            ),
+          }));
+          setExpandedCategories((current) =>
+            current.includes(category._id)
+              ? current
+              : [...current, category._id]
           );
 
-          if (match && !cancelled) {
-            setForm((current) => ({
-              ...current,
-              category: category._id,
-              product: match._id,
-            }));
-
-            const section = document.getElementById("cotizacion");
-            if (section) {
-              section.scrollIntoView({ behavior: "smooth", block: "start" });
-            }
-            break;
+          const section = document.getElementById("cotizacion");
+          if (section) {
+            section.scrollIntoView({ behavior: "smooth", block: "start" });
           }
         }
       } catch {
@@ -215,7 +258,7 @@ function QuoteForm() {
     return () => {
       cancelled = true;
     };
-  }, [categories, searchParams]);
+  }, [categories, loadCategoryProducts, searchParams]);
 
   function setFieldRef(name) {
     return (node) => {
@@ -224,17 +267,143 @@ function QuoteForm() {
   }
 
   function updateField(name, value) {
-    setForm((current) => {
-      const next = { ...current, [name]: value };
-      if (name === "category") {
-        next.product = "";
-      }
-      return next;
-    });
+    setForm((current) => ({ ...current, [name]: value }));
     setErrors((current) => {
       if (!current[name]) return current;
       const next = { ...current };
       delete next[name];
+      return next;
+    });
+  }
+
+  function clearItemsError() {
+    setErrors((current) => {
+      if (!current.items) return current;
+      const next = { ...current };
+      delete next.items;
+      return next;
+    });
+  }
+
+  function removeCategory(categoryId) {
+    setSelectedItems((current) => {
+      const next = { ...current };
+      delete next[categoryId];
+      return next;
+    });
+  }
+
+  function toggleCategory(category, checked) {
+    if (checked) {
+      if (
+        !Object.hasOwn(selectedItems, category._id) &&
+        Object.keys(selectedItems).length >= MAX_ITEMS
+      ) {
+        showWarning("Puedes seleccionar máximo 10 categorías");
+        return;
+      }
+      setSelectedItems((current) => ({
+        ...current,
+        [category._id]: current[category._id] || [],
+      }));
+      setExpandedCategories((current) =>
+        current.includes(category._id)
+          ? current
+          : [...current, category._id]
+      );
+      loadCategoryProducts(category);
+      clearItemsError();
+      return;
+    }
+
+    if ((selectedItems[category._id] || []).length > 1) {
+      setPendingRemoval({ type: "category", category });
+      return;
+    }
+    removeCategory(category._id);
+  }
+
+  function toggleProduct(category, product, checked) {
+    const totalSelected = Object.values(selectedItems).reduce(
+      (total, ids) => total + ids.length,
+      0
+    );
+    if (checked && totalSelected >= MAX_PRODUCTS) {
+      showWarning("Puedes seleccionar máximo 30 productos en total");
+      return;
+    }
+
+    setSelectedItems((current) => {
+      const productIds = current[category._id] || [];
+      return {
+        ...current,
+        [category._id]: checked
+          ? Array.from(new Set([...productIds, product._id]))
+          : productIds.filter((id) => id !== product._id),
+      };
+    });
+    clearItemsError();
+  }
+
+  function toggleExpanded(category) {
+    const expanded = expandedCategories.includes(category._id);
+    setExpandedCategories((current) =>
+      expanded
+        ? current.filter((id) => id !== category._id)
+        : [...current, category._id]
+    );
+    if (!expanded) {
+      loadCategoryProducts(category);
+    }
+  }
+
+  function toggleAllCategories(checked) {
+    if (checked) {
+      if (categories.length > MAX_ITEMS) {
+        showWarning(
+          "Hay más de 10 categorías disponibles. Selecciona manualmente hasta 10."
+        );
+        return;
+      }
+      setSelectedItems(
+        Object.fromEntries(categories.map((category) => [category._id, []]))
+      );
+      clearItemsError();
+      return;
+    }
+
+    const productCount = Object.values(selectedItems).reduce(
+      (total, ids) => total + ids.length,
+      0
+    );
+    if (productCount) {
+      setPendingRemoval({ type: "all" });
+    } else {
+      setSelectedItems({});
+    }
+  }
+
+  function confirmSelectionRemoval() {
+    if (pendingRemoval?.type === "category") {
+      removeCategory(pendingRemoval.category._id);
+    } else if (pendingRemoval?.type === "all") {
+      setSelectedItems({});
+    }
+    setPendingRemoval(null);
+  }
+
+  function togglePresentation(value, checked) {
+    setForm((current) => ({
+      ...current,
+      presentations: checked
+        ? Array.from(new Set([...current.presentations, value]))
+        : current.presentations.filter((item) => item !== value),
+      ...(!checked && value === "otra" ? { presentationOther: "" } : {}),
+    }));
+    setErrors((current) => {
+      if (!current.presentations) return current;
+      const next = { ...current };
+      delete next.presentations;
       return next;
     });
   }
@@ -246,7 +415,15 @@ function QuoteForm() {
     if (!form.company.trim()) nextErrors.company = "La empresa es obligatoria";
     if (!EMAIL_REGEX.test(form.email.trim())) nextErrors.email = "El correo no es válido";
     if (!form.phone.trim()) nextErrors.phone = "El teléfono es obligatorio";
-    if (!form.category) nextErrors.category = "La categoría es obligatoria";
+    if (!Object.keys(selectedItems).length) {
+      nextErrors.items = "Selecciona al menos una categoría";
+    }
+    if (
+      form.presentations.includes("otra") &&
+      !form.presentationOther.trim()
+    ) {
+      nextErrors.presentations = "Indica cuál es la otra presentación deseada";
+    }
     if (!form.formulaSource) {
       nextErrors.formulaSource = "Selecciona el origen de la fórmula";
     }
@@ -372,14 +549,35 @@ function QuoteForm() {
       payload.append("contact[phone]", form.phone.trim());
       if (form.city.trim()) payload.append("contact[city]", form.city.trim());
       payload.append("contact[country]", form.country.trim() || "Colombia");
-      payload.append("project[category]", form.category);
-      if (form.product) payload.append("project[product]", form.product);
+      Object.entries(selectedItems).forEach(
+        ([categoryId, productIds], itemIndex) => {
+          payload.append(
+            `project[items][${itemIndex}][category]`,
+            categoryId
+          );
+          productIds.forEach((productId, productIndex) => {
+            payload.append(
+              `project[items][${itemIndex}][products][${productIndex}]`,
+              productId
+            );
+          });
+        }
+      );
       payload.append("project[formulaSource]", form.formulaSource);
       if (form.estimatedQty.trim()) {
         payload.append("project[estimatedQty]", form.estimatedQty.trim());
       }
-      if (form.presentation.trim()) {
-        payload.append("project[presentation]", form.presentation.trim());
+      form.presentations.forEach((presentation, index) => {
+        payload.append(`project[presentations][${index}]`, presentation);
+      });
+      if (
+        form.presentations.includes("otra") &&
+        form.presentationOther.trim()
+      ) {
+        payload.append(
+          "project[presentationOther]",
+          form.presentationOther.trim()
+        );
       }
       if (form.packagingType.trim()) {
         payload.append("project[packagingType]", form.packagingType.trim());
@@ -415,6 +613,14 @@ function QuoteForm() {
         // Map nested keys like contact.email → email when possible
         const normalized = { ...fields };
         Object.entries(fields).forEach(([key, value]) => {
+          if (key.includes("items")) {
+            normalized.items = normalized.items || value;
+            return;
+          }
+          if (key.includes("presentations") || key.includes("presentationOther")) {
+            normalized.presentations = normalized.presentations || value;
+            return;
+          }
           const leaf = key.includes(".") ? key.split(".").pop() : key;
           if (leaf && !normalized[leaf]) {
             normalized[leaf] = value;
@@ -441,7 +647,12 @@ function QuoteForm() {
   }
 
   function handleKeyDown(event) {
-    if (event.key === "Enter" && event.target.tagName !== "TEXTAREA") {
+    if (
+      event.key === "Enter" &&
+      event.target.tagName !== "TEXTAREA" &&
+      event.target.type !== "search" &&
+      event.target.tagName !== "BUTTON"
+    ) {
       event.preventDefault();
       handleSubmit();
     }
@@ -449,6 +660,8 @@ function QuoteForm() {
 
   function resetForm() {
     setForm(INITIAL_FORM);
+    setSelectedItems({});
+    setExpandedCategories([]);
     setFiles([]);
     setErrors({});
     setSubmitted(false);
@@ -530,38 +743,19 @@ function QuoteForm() {
       <Card className="quote-form__card">
         <h3>Datos del proyecto</h3>
         <div className="quote-form__grid">
-          <Select
-            label="Categoría *"
-            name="category"
-            value={form.category}
-            onChange={(event) => updateField("category", event.target.value)}
-            error={errors.category}
-            ref={setFieldRef("category")}
-          >
-            <option value="">Selecciona una categoría</option>
-            {categories.map((category) => (
-              <option key={category._id} value={category._id}>
-                {category.name}
-              </option>
-            ))}
-          </Select>
-
-          <Select
-            label="Producto de interés"
-            name="product"
-            value={form.product}
-            onChange={(event) => updateField("product", event.target.value)}
-            error={errors.product}
-            disabled={!form.category}
-            ref={setFieldRef("product")}
-          >
-            <option value="">Sin producto específico</option>
-            {products.map((product) => (
-              <option key={product._id} value={product._id}>
-                {product.name}
-              </option>
-            ))}
-          </Select>
+          <MultiProductSelector
+            categories={categories}
+            selectedItems={selectedItems}
+            productsByCategory={productsByCategory}
+            loadingCategories={loadingCategories}
+            expandedCategories={expandedCategories}
+            error={errors.items}
+            fieldRef={setFieldRef("items")}
+            onToggleCategory={toggleCategory}
+            onToggleProduct={toggleProduct}
+            onToggleExpanded={toggleExpanded}
+            onToggleAll={toggleAllCategories}
+          />
 
           <fieldset className="quote-form__fieldset" ref={setFieldRef("formulaSource")}>
             <legend>Origen de la fórmula *</legend>
@@ -598,14 +792,46 @@ function QuoteForm() {
             error={errors.estimatedQty}
             ref={setFieldRef("estimatedQty")}
           />
-          <Input
-            label="Presentación deseada"
-            name="presentation"
-            value={form.presentation}
-            onChange={(event) => updateField("presentation", event.target.value)}
-            error={errors.presentation}
-            ref={setFieldRef("presentation")}
-          />
+          <fieldset
+            className="quote-form__fieldset quote-form__presentations"
+            ref={setFieldRef("presentations")}
+          >
+            <legend>Presentaciones deseadas</legend>
+            <div className="quote-form__presentation-chips">
+              {presentations.map((presentation) => (
+                <label
+                  key={presentation.value}
+                  className="quote-form__presentation-chip"
+                >
+                  <input
+                    type="checkbox"
+                    checked={form.presentations.includes(presentation.value)}
+                    onChange={(event) =>
+                      togglePresentation(
+                        presentation.value,
+                        event.target.checked
+                      )
+                    }
+                  />
+                  <span>{presentation.label}</span>
+                </label>
+              ))}
+            </div>
+            {form.presentations.includes("otra") ? (
+              <Input
+                label="¿Cuál otra presentación? *"
+                name="presentationOther"
+                value={form.presentationOther}
+                maxLength={100}
+                onChange={(event) =>
+                  updateField("presentationOther", event.target.value)
+                }
+              />
+            ) : null}
+            {errors.presentations ? (
+              <span className="ui-field__error">{errors.presentations}</span>
+            ) : null}
+          </fieldset>
           <Input
             label="Tipo de envase"
             name="packagingType"
@@ -755,6 +981,26 @@ function QuoteForm() {
       >
         Enviar solicitud
       </Button>
+
+      <ConfirmModal
+        open={Boolean(pendingRemoval)}
+        title={
+          pendingRemoval?.type === "all"
+            ? "Quitar toda la selección"
+            : "Quitar categoría"
+        }
+        message={
+          pendingRemoval?.type === "all"
+            ? "También se quitarán todos los productos seleccionados. ¿Deseas continuar?"
+            : `También se quitarán los productos seleccionados de ${
+                pendingRemoval?.category?.name || "esta categoría"
+              }. ¿Deseas continuar?`
+        }
+        confirmText="Sí, quitar"
+        variant="danger"
+        onCancel={() => setPendingRemoval(null)}
+        onConfirm={confirmSelectionRemoval}
+      />
     </div>
   );
 }

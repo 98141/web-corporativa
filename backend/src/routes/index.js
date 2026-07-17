@@ -12,6 +12,7 @@ const processStepsRoutes = require("./processSteps.routes");
 const faqsRoutes = require("./faqs.routes");
 const testimonialsRoutes = require("./testimonials.routes");
 const contactInfoRoutes = require("./contactInfo.routes");
+const configRoutes = require("./config.routes");
 
 const router = express.Router();
 
@@ -28,5 +29,6 @@ router.use("/process-steps", processStepsRoutes);
 router.use("/faqs", faqsRoutes);
 router.use("/testimonials", testimonialsRoutes);
 router.use("/contact-info", contactInfoRoutes);
+router.use("/config", configRoutes);
 
 module.exports = router;

@@ -1,6 +1,7 @@
 const { body } = require("express-validator");
 const QuoteRequest = require("../models/QuoteRequest");
 const { parseBoolean } = require("../utils/sanitize");
+const { PRESENTATION_VALUES } = require("../config/presentations");
 
 const createQuoteValidators = [
   body("contact.name").trim().notEmpty().withMessage("El nombre es obligatorio"),
@@ -14,21 +15,64 @@ const createQuoteValidators = [
   body("contact.phone").trim().notEmpty().withMessage("El teléfono es obligatorio"),
   body("contact.city").optional({ nullable: true, checkFalsy: true }).trim(),
   body("contact.country").optional({ nullable: true, checkFalsy: true }).trim(),
-  body("project.category")
-    .trim()
+  body("project.items")
+    .isArray({ min: 1, max: 10 })
+    .withMessage("Selecciona entre 1 y 10 categorías")
+    .custom((items) => {
+      const totalProducts = items.reduce(
+        (total, item) =>
+          total + (Array.isArray(item?.products) ? item.products.length : 0),
+        0
+      );
+      if (totalProducts > 30) {
+        throw new Error(
+          "Puedes seleccionar máximo 30 productos en total. Quita algunos e intenta de nuevo."
+        );
+      }
+      return true;
+    }),
+  body("project.items.*.category")
     .notEmpty()
-    .withMessage("La categoría es obligatoria")
+    .withMessage("Cada ítem debe incluir una categoría")
     .isMongoId()
-    .withMessage("La categoría no es válida"),
-  body("project.product")
-    .optional({ nullable: true, checkFalsy: true })
+    .withMessage("Una de las categorías seleccionadas no es válida"),
+  body("project.items.*.products")
+    .optional({ nullable: true })
+    .isArray({ max: 30 })
+    .withMessage("Los productos de cada categoría deben enviarse como una lista"),
+  body("project.items.*.products.*")
     .isMongoId()
-    .withMessage("El producto no es válido"),
+    .withMessage("Uno de los productos seleccionados no es válido"),
   body("project.formulaSource")
     .isIn(QuoteRequest.FORMULA_SOURCES)
     .withMessage("El origen de la fórmula debe ser propia o estandar_naisad"),
   body("project.estimatedQty").optional({ nullable: true, checkFalsy: true }).trim(),
-  body("project.presentation").optional({ nullable: true, checkFalsy: true }).trim(),
+  body("project.presentations")
+    .optional({ nullable: true })
+    .isArray({ max: PRESENTATION_VALUES.length })
+    .withMessage("Las presentaciones deben enviarse como una lista")
+    .custom((values) => {
+      if (new Set(values).size !== values.length) {
+        throw new Error("No repitas presentaciones");
+      }
+      return true;
+    }),
+  body("project.presentations.*")
+    .isIn(PRESENTATION_VALUES)
+    .withMessage("Una de las presentaciones seleccionadas no es válida"),
+  body("project.presentationOther")
+    .custom((value, { req }) => {
+      if (
+        req.body.project?.presentations?.includes("otra") &&
+        !String(value || "").trim()
+      ) {
+        throw new Error("Indica cuál es la otra presentación deseada");
+      }
+      if (String(value || "").trim().length > 100) {
+        throw new Error("La otra presentación no puede superar 100 caracteres");
+      }
+      return true;
+    }),
   body("project.packagingType").optional({ nullable: true, checkFalsy: true }).trim(),
   body("project.hasBrandDesign")
     .optional({ nullable: true, checkFalsy: true })

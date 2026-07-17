@@ -1,0 +1,185 @@
+import { useMemo, useState } from "react";
+
+function MultiProductSelector({
+  categories,
+  selectedItems,
+  productsByCategory,
+  loadingCategories,
+  expandedCategories,
+  error,
+  fieldRef,
+  onToggleCategory,
+  onToggleProduct,
+  onToggleExpanded,
+  onToggleAll,
+}) {
+  const [searches, setSearches] = useState({});
+  const selectedCategoryIds = Object.keys(selectedItems);
+  const allSelected =
+    categories.length > 0 && selectedCategoryIds.length === categories.length;
+
+  const productMaps = useMemo(() => {
+    const maps = {};
+    Object.entries(productsByCategory).forEach(([categoryId, products]) => {
+      maps[categoryId] = new Map(
+        products.map((product) => [product._id, product.name])
+      );
+    });
+    return maps;
+  }, [productsByCategory]);
+
+  return (
+    <fieldset
+      className="quote-selector"
+      ref={fieldRef}
+      aria-describedby={error ? "quote-selector-error" : undefined}
+    >
+      <div className="quote-selector__heading">
+        <div>
+          <legend>Categorías y productos de interés *</legend>
+          <p>
+            Selecciona una o varias categorías. Los productos son opcionales.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="quote-selector__all"
+          onClick={() => onToggleAll(!allSelected)}
+        >
+          {allSelected ? "Quitar selección" : "Seleccionar todas las categorías"}
+        </button>
+      </div>
+
+      {selectedCategoryIds.length ? (
+        <div className="quote-selector__summary" aria-label="Selección actual">
+          {selectedCategoryIds.map((categoryId) => {
+            const category = categories.find((item) => item._id === categoryId);
+            if (!category) return null;
+            const productNames = (selectedItems[categoryId] || [])
+              .map((productId) => productMaps[categoryId]?.get(productId))
+              .filter(Boolean);
+            return (
+              <button
+                key={categoryId}
+                type="button"
+                className="quote-selector__summary-chip"
+                title="Quitar categoría y sus productos"
+                onClick={() => onToggleCategory(category, false)}
+              >
+                <strong>{category.name}</strong>
+                {productNames.length ? `: ${productNames.join(", ")}` : ""}
+                <span aria-hidden="true">×</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      <div className="quote-selector__categories">
+        {categories.map((category) => {
+          const selectedProducts = selectedItems[category._id] || [];
+          const selected = Object.hasOwn(selectedItems, category._id);
+          const expanded = expandedCategories.includes(category._id);
+          const products = productsByCategory[category._id] || [];
+          const search = searches[category._id] || "";
+          const normalizedSearch = search.trim().toLocaleLowerCase("es");
+          const filteredProducts = normalizedSearch
+            ? products.filter((product) =>
+                product.name.toLocaleLowerCase("es").includes(normalizedSearch)
+              )
+            : products;
+
+          return (
+            <article
+              key={category._id}
+              className={`quote-selector__category ${
+                selected ? "is-selected" : ""
+              }`}
+            >
+              <div className="quote-selector__category-row">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={selected}
+                    onChange={(event) =>
+                      onToggleCategory(category, event.target.checked)
+                    }
+                  />
+                  <span>{category.name}</span>
+                </label>
+                <span className="quote-selector__count">
+                  {selectedProducts.length} seleccionado
+                  {selectedProducts.length === 1 ? "" : "s"}
+                </span>
+                <button
+                  type="button"
+                  className="quote-selector__expand"
+                  aria-expanded={expanded}
+                  aria-label={`${expanded ? "Cerrar" : "Ver"} productos de ${
+                    category.name
+                  }`}
+                  onClick={() => onToggleExpanded(category)}
+                >
+                  {expanded ? "−" : "+"}
+                </button>
+              </div>
+
+              {expanded ? (
+                <div className="quote-selector__products">
+                  <input
+                    type="search"
+                    value={search}
+                    placeholder={`Buscar en ${category.name}`}
+                    aria-label={`Buscar productos de ${category.name}`}
+                    onChange={(event) =>
+                      setSearches((current) => ({
+                        ...current,
+                        [category._id]: event.target.value,
+                      }))
+                    }
+                  />
+                  <div className="quote-selector__product-list">
+                    {loadingCategories.includes(category._id) ? (
+                      <p>Cargando productos…</p>
+                    ) : filteredProducts.length ? (
+                      filteredProducts.map((product) => (
+                        <label key={product._id}>
+                          <input
+                            type="checkbox"
+                            checked={selectedProducts.includes(product._id)}
+                            onChange={(event) =>
+                              onToggleProduct(
+                                category,
+                                product,
+                                event.target.checked
+                              )
+                            }
+                          />
+                          <span>{product.name}</span>
+                        </label>
+                      ))
+                    ) : (
+                      <p>
+                        {products.length
+                          ? "No hay productos que coincidan con la búsqueda."
+                          : "Esta categoría no tiene productos publicados."}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ) : null}
+            </article>
+          );
+        })}
+      </div>
+
+      {error ? (
+        <span id="quote-selector-error" className="ui-field__error">
+          {error}
+        </span>
+      ) : null}
+    </fieldset>
+  );
+}
+
+export default MultiProductSelector;

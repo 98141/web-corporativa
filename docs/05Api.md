@@ -36,8 +36,8 @@ Cotizaciones — ✅ (Sprint 2) ⭐
 
 | Método | Ruta                           | Acceso        | Descripción                                                               |
 | ------ | ------------------------------ | ------------- | ------------------------------------------------------------------------- |
-| POST   | /quotes                        | 🌐 rate limit | Crear solicitud + adjuntos + correo async                                 |
-| GET    | /quotes                        | 🔐 todos      | Listar con filtros, búsqueda y paginación `{ items, total, page, pages }`. Para asesor, el servidor fuerza `assignedTo = usuario actual`. |
+| POST   | /quotes                        | 🌐 rate limit | Crear solicitud + adjuntos + correo async. `project.items` requiere 1–10 categorías únicas; hasta 30 productos publicados, cada uno perteneciente a su categoría. `project.presentations[]` usa valores de `/config/presentations`; `presentationOther` es obligatorio al incluir `otra`. |
+| GET    | /quotes                        | 🔐 todos      | Listar con filtros, búsqueda y paginación `{ items, total, page, pages }`. Query `category` busca tanto en `project.items.category` como en el campo singular legado. Para asesor, el servidor fuerza `assignedTo = usuario actual`. |
 | GET    | /quotes/stats                  | 🔐 todos      | Conteos globales por estado + total del mes. Para asesor agrega `assignedToMe: { byStatus, monthTotal }`. |
 | GET    | /quotes/export                 | 🔐 admin+     | CSV UTF-8 BOM con filtros del listado                                     |
 | GET    | /quotes/:id                    | 🔐 todos      | Detalle populado (notas, historial, asignado) + `validTransitions` e `isTerminal`. Asesor ajeno → 403. |
@@ -52,6 +52,17 @@ Sin DELETE: las solicitudes nunca se eliminan (ver 04-modelo-de-datos).
 **Flujo de estado (D-024):** `nueva → contactada → en_analisis → cotizacion_enviada → en_negociacion → aprobada`. Desde cualquier estado activo se permite además `rechazada` o `cerrada`. `aprobada` significa venta concretada; `cerrada` significa oportunidad cancelada/cerrada sin venta. `aprobada`, `rechazada` y `cerrada` son terminales. Una transición inválida responde 400. Las entradas históricas anteriores pueden no incluir `comment`.
 
 **Adjuntos (D-023):** `POST /quotes` acepta hasta 3 archivos de 5 MB (JPG/PNG/WEBP/PDF). Extensión, MIME declarado y magic bytes deben coincidir; las imágenes son decodificadas y re-codificadas antes de persistirse. Archivo discordante → 400 `El archivo no corresponde a su formato declarado`.
+
+**Selección múltiple (D-030):** las solicitudes nuevas envían
+`project.items: [{ category, products: [] }]`, `project.presentations: []` y
+opcionalmente `project.presentationOther`. Los campos singulares históricos se
+mantienen en respuestas y todos los consumidores aplican fallback sin migración.
+
+Configuración pública
+
+| Método | Ruta | Acceso | Descripción |
+| ------ | ---- | ------ | ----------- |
+| GET | /config/presentations | 🌐 | Opciones `{ value, label }` para presentaciones: 500 ml, 1 L, 2 L, galón, garrafa 20 L, sachet, doypack, barra y otra. |
 
 Categorías — ✅ (Sprint 3)
 

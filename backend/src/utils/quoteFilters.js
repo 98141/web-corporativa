@@ -19,6 +19,18 @@ async function buildQuoteListFilter(query = {}) {
     filter.assignedTo = String(query.assignedTo).trim();
   }
 
+  const conditions = [];
+
+  if (query.category) {
+    const categoryId = String(query.category).trim();
+    conditions.push({
+      $or: [
+        { "project.items.category": categoryId },
+        { "project.category": categoryId },
+      ],
+    });
+  }
+
   if (query.from || query.to) {
     filter.createdAt = {};
     if (query.from) {
@@ -45,11 +57,22 @@ async function buildQuoteListFilter(query = {}) {
     const matchingProducts = await Product.find({ name: regex }).select("_id");
     const productIds = matchingProducts.map((item) => item._id);
 
-    filter.$or = [
-      { "contact.name": regex },
-      { "contact.company": regex },
-      ...(productIds.length ? [{ "project.product": { $in: productIds } }] : []),
-    ];
+    conditions.push({
+      $or: [
+        { "contact.name": regex },
+        { "contact.company": regex },
+        ...(productIds.length
+          ? [
+              { "project.product": { $in: productIds } },
+              { "project.items.products": { $in: productIds } },
+            ]
+          : []),
+      ],
+    });
+  }
+
+  if (conditions.length) {
+    filter.$and = conditions;
   }
 
   return filter;
