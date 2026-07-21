@@ -185,7 +185,7 @@ function CategoryProductsPage() {
                   )}
                 </CatalogEmpty>
               ) : (
-                <div className="catalog-page__grid">
+                <div className="catalog-page__grid catalog-page__grid--products">
                   {filtered.map((product) => (
                     <ProductCard key={product._id} product={product} />
                   ))}

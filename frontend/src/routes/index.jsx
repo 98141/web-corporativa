@@ -26,7 +26,6 @@ const ProfilePage = lazy(() => import("../pages/admin/ProfilePage"));
 const HomePage = lazy(() => import("../pages/public/HomePage"));
 const AboutPage = lazy(() => import("../pages/public/AboutPage"));
 const SolutionsPage = lazy(() => import("../pages/public/SolutionsPage"));
-const ServiceDetailPage = lazy(() => import("../pages/public/ServiceDetailPage"));
 const ProductsPage = lazy(() => import("../pages/public/ProductsPage"));
 const CategoryProductsPage = lazy(
   () => import("../pages/public/CategoryProductsPage")
@@ -91,7 +90,6 @@ function AppRoutes() {
           <Route index element={<HomePage />} />
           <Route path="nosotros" element={<AboutPage />} />
           <Route path="soluciones" element={<SolutionsPage />} />
-          <Route path="soluciones/:slug" element={<ServiceDetailPage />} />
           <Route path="productos" element={<ProductsPage />} />
           <Route path="productos/:categoria" element={<CategoryProductsPage />} />
           <Route path="producto/:slug" element={<ProductDetailPage />} />

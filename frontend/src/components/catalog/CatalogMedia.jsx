@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import logoNaisad from "../../assets/logo_naisad.png";
+import Lightbox from "../content/Lightbox";
 import { resolveMediaUrl, toThumbPath } from "../../utils/mediaUrl";
 import "./CatalogMedia.css";
 
@@ -92,20 +94,48 @@ export function ProductCard({ product }) {
 
 export function ServiceCard({ service }) {
   const image = service.image || service.images?.[0] || "";
+  const description = service.description || "";
+  const isLong = description.length > 140;
+  const [expanded, setExpanded] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
   const summary =
-    service.description?.length > 140
-      ? `${service.description.slice(0, 140).trim()}…`
-      : service.description;
+    isLong && !expanded ? `${description.slice(0, 140).trim()}…` : description;
 
   return (
-    <Link to={`/soluciones/${service.slug}`} className="catalog-card">
-      <CatalogMedia src={image} alt={service.name} preferThumb ratio="4/3" />
+    <div className="catalog-card catalog-card--static">
+      <button
+        type="button"
+        className="catalog-card__media-button"
+        onClick={() => image && setLightboxOpen(true)}
+        aria-label={`Ampliar imagen de ${service.name}`}
+        disabled={!image}
+      >
+        <CatalogMedia src={image} alt={service.name} preferThumb ratio="4/3" />
+      </button>
       <div className="catalog-card__body">
         <h3>{service.name}</h3>
         {summary ? <p>{summary}</p> : null}
-        <span className="catalog-card__cta">Ver solución</span>
+        {isLong ? (
+          <button
+            type="button"
+            className="catalog-card__toggle"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((current) => !current)}
+          >
+            {expanded ? "Ver menos" : "Ver más"}
+          </button>
+        ) : null}
       </div>
-    </Link>
+
+      {lightboxOpen ? (
+        <Lightbox
+          src={image}
+          alt={service.name}
+          onClose={() => setLightboxOpen(false)}
+        />
+      ) : null}
+    </div>
   );
 }
 

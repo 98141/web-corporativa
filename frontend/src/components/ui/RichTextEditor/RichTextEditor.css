@@ -28,6 +28,7 @@
 .rich-text-editor .ql-editor {
   min-height: 10rem;
   line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 .rich-text-editor .ql-editor:focus {

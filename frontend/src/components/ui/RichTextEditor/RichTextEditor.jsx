@@ -60,7 +60,9 @@ function RichTextEditor({
 
     const handleChange = (_delta, _oldDelta, source) => {
       if (source !== "user") return;
-      const html = quill.getText().trim() ? quill.getSemanticHTML().trim() : "";
+      const html = quill.getText().trim()
+        ? quill.getSemanticHTML().trim().replace(/ /g, " ")
+        : "";
       lastEmittedRef.current = html;
       onChangeRef.current?.(html);
     };

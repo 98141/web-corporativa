@@ -1,6 +1,5 @@
 const Category = require("../models/Category");
 const Product = require("../models/Product");
-const Service = require("../models/Service");
 
 const CACHE_TTL_MS = 60 * 60 * 1000;
 
@@ -62,14 +61,11 @@ async function buildSitemapXml() {
     urlEntry(`${base}${route.path}`, now, route.changefreq, route.priority)
   );
 
-  const [categories, products, services] = await Promise.all([
+  const [categories, products] = await Promise.all([
     Category.find({ active: true })
       .select("slug updatedAt")
       .lean(),
     Product.find({ published: true, deleted: { $ne: true } })
-      .select("slug updatedAt")
-      .lean(),
-    Service.find({ published: true, deleted: { $ne: true } })
       .select("slug updatedAt")
       .lean(),
   ]);
@@ -94,18 +90,6 @@ async function buildSitemapXml() {
         formatLastmod(product.updatedAt),
         "weekly",
         "0.8"
-      )
-    );
-  });
-
-  services.forEach((service) => {
-    if (!service.slug) return;
-    entries.push(
-      urlEntry(
-        `${base}/soluciones/${service.slug}`,
-        formatLastmod(service.updatedAt),
-        "weekly",
-        "0.7"
       )
     );
   });

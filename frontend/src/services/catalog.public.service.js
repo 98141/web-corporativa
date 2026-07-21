@@ -33,11 +33,3 @@ export async function listPublicServicesRequest(params = {}, options = {}) {
   });
   return data;
 }
-
-export async function getPublicServiceBySlugRequest(slug, options = {}) {
-  const { data } = await api.get(`/services/slug/${slug}`, {
-    skipLoading: true,
-    ...options,
-  });
-  return data;
-}

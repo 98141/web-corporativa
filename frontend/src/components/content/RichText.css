@@ -1,6 +1,7 @@
 .rich-text {
   color: var(--color-dark);
   line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 .rich-text p {

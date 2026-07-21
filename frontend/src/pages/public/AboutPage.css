@@ -45,8 +45,10 @@
 
 .about-page__text-block {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-sm);
   max-width: 65ch;
+  margin-inline: auto;
   text-align: center;
 }
 
