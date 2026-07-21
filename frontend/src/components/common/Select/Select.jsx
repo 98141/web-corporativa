@@ -6,14 +6,26 @@ const Select = forwardRef(function Select(
   ref
 ) {
   const selectId = id || props.name;
+  const errorId = error ? `${selectId}-error` : undefined;
 
   return (
     <label className={`ui-field ${className}`.trim()} htmlFor={selectId}>
       {label ? <span className="ui-field__label">{label}</span> : null}
-      <select id={selectId} ref={ref} className="ui-field__select" {...props}>
+      <select
+        id={selectId}
+        ref={ref}
+        className="ui-field__select"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={errorId}
+        {...props}
+      >
         {children}
       </select>
-      {error ? <span className="ui-field__error">{error}</span> : null}
+      {error ? (
+        <span id={errorId} className="ui-field__error">
+          {error}
+        </span>
+      ) : null}
     </label>
   );
 });

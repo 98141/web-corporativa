@@ -78,95 +78,104 @@ function ContactPage() {
 
       <section className="contact-page__main">
         <div className="container contact-page__grid">
-          <div className="contact-page__info" aria-labelledby="contact-info-title">
-            <h2 id="contact-info-title">Información de contacto</h2>
+          <div className="contact-page__info-sticky">
+            <details className="contact-page__info" open>
+              <summary className="contact-page__info-summary">
+                <h2 id="contact-info-title">Información de contacto</h2>
+                <span className="contact-page__info-chevron" aria-hidden="true">
+                  ▾
+                </span>
+              </summary>
 
-            {loading ? (
-              <div className="public-page__skel" aria-hidden="true">
-                <div className="public-page__skel-line" />
-                <div className="public-page__skel-line" />
-                <div className="public-page__skel-line" />
-                <div className="public-page__skel-line public-page__skel-line--short" />
-              </div>
-            ) : (
-              <>
-                <ul className="contact-page__list">
-                  {contactInfo?.phone ? (
-                    <li>
-                      <strong>Teléfono</strong>
-                      <a href={`tel:${contactInfo.phone.replace(/\s/g, "")}`}>
-                        {contactInfo.phone}
-                      </a>
-                    </li>
-                  ) : null}
-                  {contactInfo?.whatsapp ? (
-                    <li>
-                      <strong>WhatsApp</strong>
-                      <a
-                        href={whatsappHref}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="contact-page__whatsapp"
-                      >
-                        {contactInfo.whatsapp}
-                      </a>
-                    </li>
-                  ) : null}
-                  {contactInfo?.email ? (
-                    <li>
-                      <strong>Correo</strong>
-                      <a href={`mailto:${contactInfo.email}`}>
-                        {contactInfo.email}
-                      </a>
-                    </li>
-                  ) : null}
-                  {contactInfo?.address ? (
-                    <li>
-                      <strong>Dirección</strong>
-                      <span>{contactInfo.address}</span>
-                    </li>
-                  ) : null}
-                  {contactInfo?.hours ? (
-                    <li>
-                      <strong>Horarios</strong>
-                      <span>{contactInfo.hours}</span>
-                    </li>
-                  ) : null}
-                </ul>
-
-                {socialEntries.length > 0 ? (
-                  <div className="contact-page__social">
-                    <strong>Redes sociales</strong>
-                    <ul>
-                      {socialEntries.map((item) => (
-                        <li key={item.key}>
-                          <a
-                            href={item.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label={item.label}
-                          >
-                            <SocialIcon network={item.key} />
+              <div className="contact-page__info-body">
+                {loading ? (
+                  <div className="public-page__skel" aria-hidden="true">
+                    <div className="public-page__skel-line" />
+                    <div className="public-page__skel-line" />
+                    <div className="public-page__skel-line" />
+                    <div className="public-page__skel-line public-page__skel-line--short" />
+                  </div>
+                ) : (
+                  <>
+                    <ul className="contact-page__list">
+                      {contactInfo?.phone ? (
+                        <li>
+                          <strong>Teléfono</strong>
+                          <a href={`tel:${contactInfo.phone.replace(/\s/g, "")}`}>
+                            {contactInfo.phone}
                           </a>
                         </li>
-                      ))}
+                      ) : null}
+                      {contactInfo?.whatsapp ? (
+                        <li>
+                          <strong>WhatsApp</strong>
+                          <a
+                            href={whatsappHref}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="contact-page__whatsapp"
+                          >
+                            {contactInfo.whatsapp}
+                          </a>
+                        </li>
+                      ) : null}
+                      {contactInfo?.email ? (
+                        <li>
+                          <strong>Correo</strong>
+                          <a href={`mailto:${contactInfo.email}`}>
+                            {contactInfo.email}
+                          </a>
+                        </li>
+                      ) : null}
+                      {contactInfo?.address ? (
+                        <li>
+                          <strong>Dirección</strong>
+                          <span>{contactInfo.address}</span>
+                        </li>
+                      ) : null}
+                      {contactInfo?.hours ? (
+                        <li>
+                          <strong>Horarios</strong>
+                          <span>{contactInfo.hours}</span>
+                        </li>
+                      ) : null}
                     </ul>
-                  </div>
-                ) : null}
 
-                {hasMap ? (
-                  <div className="contact-page__map">
-                    <iframe
-                      title="Ubicación de Industrias Naisad"
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                      src={`https://maps.google.com/maps?q=${lat},${lng}&hl=es&z=15&output=embed`}
-                      allowFullScreen
-                    />
-                  </div>
-                ) : null}
-              </>
-            )}
+                    {socialEntries.length > 0 ? (
+                      <div className="contact-page__social">
+                        <strong>Redes sociales</strong>
+                        <ul>
+                          {socialEntries.map((item) => (
+                            <li key={item.key}>
+                              <a
+                                href={item.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label={item.label}
+                              >
+                                <SocialIcon network={item.key} />
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+
+                    {hasMap ? (
+                      <div className="contact-page__map">
+                        <iframe
+                          title="Ubicación de Industrias Naisad"
+                          loading="lazy"
+                          referrerPolicy="no-referrer-when-downgrade"
+                          src={`https://maps.google.com/maps?q=${lat},${lng}&hl=es&z=15&output=embed`}
+                          allowFullScreen
+                        />
+                      </div>
+                    ) : null}
+                  </>
+                )}
+              </div>
+            </details>
           </div>
 
           <section

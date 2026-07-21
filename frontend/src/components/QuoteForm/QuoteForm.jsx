@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import Button from "../common/Button/Button";
-import Card from "../common/Card/Card";
-import Input from "../common/Input/Input";
-import Select from "../common/Select/Select";
-import Textarea from "../common/Textarea/Textarea";
 import ConfirmModal from "../ui/ConfirmModal/ConfirmModal";
-import MultiProductSelector from "./MultiProductSelector";
+import QuoteFormStepper from "./QuoteFormStepper";
+import StepNavigation from "./StepNavigation";
+import ContactStep from "./steps/ContactStep";
+import ProductsStep from "./steps/ProductsStep";
+import ProjectDetailsStep from "./steps/ProjectDetailsStep";
+import ReviewStep from "./steps/ReviewStep";
 import { useToast } from "../../context/ToastContext";
 import { getErrorMessage } from "../../services/api";
 import {
@@ -49,25 +50,28 @@ const INITIAL_FORM = {
   privacyPolicy: false,
 };
 
-const FIELD_ORDER = [
-  "name",
-  "company",
-  "email",
-  "phone",
-  "city",
-  "country",
-  "items",
-  "formulaSource",
-  "estimatedQty",
-  "presentations",
-  "packagingType",
-  "hasBrandDesign",
-  "launchDate",
-  "description",
-  "attachments",
-  "dataProcessing",
-  "privacyPolicy",
+const STEPS = [
+  { key: "contacto", label: "Contacto" },
+  { key: "productos", label: "Productos" },
+  { key: "proyecto", label: "Proyecto" },
+  { key: "revision", label: "Revisión" },
 ];
+
+const STEP_FIELDS = [
+  ["name", "company", "email", "phone", "city", "country"],
+  ["items", "formulaSource", "estimatedQty", "presentations"],
+  ["packagingType", "hasBrandDesign", "launchDate", "description", "attachments"],
+  ["dataProcessing", "privacyPolicy"],
+];
+
+const FIELD_ORDER = STEP_FIELDS.flat();
+
+const FIELD_TO_STEP = STEP_FIELDS.reduce((map, fields, stepIndex) => {
+  fields.forEach((field) => {
+    map[field] = stepIndex;
+  });
+  return map;
+}, {});
 
 function todayIsoDate() {
   const now = new Date();
@@ -79,6 +83,70 @@ function todayIsoDate() {
 function getExtension(filename = "") {
   const index = filename.lastIndexOf(".");
   return index >= 0 ? filename.slice(index).toLowerCase() : "";
+}
+
+function validateContact(form) {
+  const errors = {};
+  if (!form.name.trim()) errors.name = "El nombre es obligatorio";
+  if (!form.company.trim()) errors.company = "La empresa es obligatoria";
+  if (!EMAIL_REGEX.test(form.email.trim())) errors.email = "El correo no es válido";
+  if (!form.phone.trim()) errors.phone = "El teléfono es obligatorio";
+  return errors;
+}
+
+function validateProducts(form, selectedItems) {
+  const errors = {};
+  if (!Object.keys(selectedItems).length) {
+    errors.items = "Selecciona al menos una categoría";
+  }
+  if (form.presentations.includes("otra") && !form.presentationOther.trim()) {
+    errors.presentations = "Indica cuál es la otra presentación deseada";
+  }
+  if (!form.formulaSource) {
+    errors.formulaSource = "Selecciona el origen de la fórmula";
+  }
+  return errors;
+}
+
+function validateProject(form, files) {
+  const errors = {};
+  if (!form.description.trim()) {
+    errors.description = "La descripción es obligatoria";
+  } else if (form.description.trim().length > 2000) {
+    errors.description = "La descripción no puede superar 2000 caracteres";
+  }
+  if (form.launchDate && form.launchDate < todayIsoDate()) {
+    errors.launchDate = "La fecha de lanzamiento no puede ser pasada";
+  }
+  if (files.length > MAX_FILES) {
+    errors.attachments = "Puedes adjuntar máximo 3 archivos";
+  }
+  return errors;
+}
+
+function validateConsents(form) {
+  const errors = {};
+  if (!form.dataProcessing || !form.privacyPolicy) {
+    errors.dataProcessing = "Debes aceptar la política de tratamiento de datos";
+    errors.privacyPolicy = "Debes aceptar la política de tratamiento de datos";
+  }
+  return errors;
+}
+
+const STEP_VALIDATORS = [
+  (form) => validateContact(form),
+  (form, selectedItems) => validateProducts(form, selectedItems),
+  (form, _selectedItems, files) => validateProject(form, files),
+  (form) => validateConsents(form),
+];
+
+function validateAll(form, selectedItems, files) {
+  return {
+    ...validateContact(form),
+    ...validateProducts(form, selectedItems),
+    ...validateProject(form, files),
+    ...validateConsents(form),
+  };
 }
 
 function mapServerErrors(message = "") {
@@ -121,9 +189,12 @@ function QuoteForm() {
   const [pendingRemoval, setPendingRemoval] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [dragActive, setDragActive] = useState(false);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [maxStepReached, setMaxStepReached] = useState(0);
+  const [focusRequest, setFocusRequest] = useState(null);
   const fieldRefs = useRef({});
   const loadedCategoriesRef = useRef(new Set());
+  const hasMountedStepRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -259,6 +330,47 @@ function QuoteForm() {
       cancelled = true;
     };
   }, [categories, loadCategoryProducts, searchParams]);
+
+  useEffect(() => {
+    if (!hasMountedStepRef.current) {
+      hasMountedStepRef.current = true;
+      return;
+    }
+    const section = document.getElementById("cotizacion");
+    if (!section) return;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    section.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  }, [currentStep]);
+
+  useEffect(() => {
+    if (!focusRequest || focusRequest.step !== currentStep) {
+      return undefined;
+    }
+
+    const frame = requestAnimationFrame(() => {
+      const node = fieldRefs.current[focusRequest.field];
+      if (node) {
+        if (
+          typeof node.focus === "function" &&
+          node.tagName !== "FIELDSET" &&
+          node.tagName !== "LABEL" &&
+          node.tagName !== "DIV"
+        ) {
+          node.focus();
+        } else {
+          node.querySelector?.("input, select, textarea, button")?.focus();
+        }
+      }
+      setFocusRequest(null);
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [focusRequest, currentStep]);
 
   function setFieldRef(name) {
     return (node) => {
@@ -408,69 +520,39 @@ function QuoteForm() {
     });
   }
 
-  function validateClient() {
-    const nextErrors = {};
-
-    if (!form.name.trim()) nextErrors.name = "El nombre es obligatorio";
-    if (!form.company.trim()) nextErrors.company = "La empresa es obligatoria";
-    if (!EMAIL_REGEX.test(form.email.trim())) nextErrors.email = "El correo no es válido";
-    if (!form.phone.trim()) nextErrors.phone = "El teléfono es obligatorio";
-    if (!Object.keys(selectedItems).length) {
-      nextErrors.items = "Selecciona al menos una categoría";
-    }
-    if (
-      form.presentations.includes("otra") &&
-      !form.presentationOther.trim()
-    ) {
-      nextErrors.presentations = "Indica cuál es la otra presentación deseada";
-    }
-    if (!form.formulaSource) {
-      nextErrors.formulaSource = "Selecciona el origen de la fórmula";
-    }
-    if (!form.description.trim()) {
-      nextErrors.description = "La descripción es obligatoria";
-    } else if (form.description.trim().length > 2000) {
-      nextErrors.description = "La descripción no puede superar 2000 caracteres";
-    }
-
-    if (form.launchDate) {
-      if (form.launchDate < todayIsoDate()) {
-        nextErrors.launchDate = "La fecha de lanzamiento no puede ser pasada";
-      }
-    }
-
-    if (!form.dataProcessing || !form.privacyPolicy) {
-      nextErrors.dataProcessing = "Debes aceptar la política de tratamiento de datos";
-      nextErrors.privacyPolicy = "Debes aceptar la política de tratamiento de datos";
-    }
-
-    if (files.length > MAX_FILES) {
-      nextErrors.attachments = "Puedes adjuntar máximo 3 archivos";
-    }
-
-    setErrors(nextErrors);
-    return nextErrors;
+  function routeToFirstError(fieldErrors) {
+    const firstKey = FIELD_ORDER.find((key) => fieldErrors[key]);
+    if (!firstKey) return;
+    const step = FIELD_TO_STEP[firstKey] ?? 0;
+    setMaxStepReached((current) => Math.max(current, step));
+    setCurrentStep(step);
+    setFocusRequest({ step, field: firstKey });
   }
 
-  function focusFirstError(nextErrors) {
-    const firstKey = FIELD_ORDER.find((key) => nextErrors[key]);
-    const node = fieldRefs.current[firstKey];
-    if (!node) {
+  function goToStep(index) {
+    if (index > maxStepReached) return;
+    setCurrentStep(index);
+  }
+
+  function handleBack() {
+    setCurrentStep((current) => Math.max(current - 1, 0));
+  }
+
+  function handleNext() {
+    const stepErrors = STEP_VALIDATORS[currentStep](form, selectedItems, files);
+    if (Object.keys(stepErrors).length > 0) {
+      setErrors((current) => ({ ...current, ...stepErrors }));
+      routeToFirstError(stepErrors);
       return;
     }
 
-    if (
-      typeof node.focus === "function" &&
-      node.tagName !== "FIELDSET" &&
-      node.tagName !== "LABEL" &&
-      node.tagName !== "DIV"
-    ) {
-      node.focus();
-      return;
-    }
-
-    const focusable = node.querySelector?.("input, select, textarea, button");
-    focusable?.focus();
+    setErrors((current) => {
+      const next = { ...current };
+      STEP_FIELDS[currentStep].forEach((field) => delete next[field]);
+      return next;
+    });
+    setMaxStepReached((current) => Math.max(current, currentStep + 1));
+    setCurrentStep((current) => Math.min(current + 1, STEPS.length - 1));
   }
 
   function addFiles(fileList) {
@@ -533,9 +615,10 @@ function QuoteForm() {
   }
 
   async function handleSubmit() {
-    const nextErrors = validateClient();
-    if (Object.keys(nextErrors).length > 0) {
-      focusFirstError(nextErrors);
+    const allErrors = validateAll(form, selectedItems, files);
+    if (Object.keys(allErrors).length > 0) {
+      setErrors((current) => ({ ...current, ...allErrors }));
+      routeToFirstError(allErrors);
       return;
     }
 
@@ -627,7 +710,7 @@ function QuoteForm() {
           }
         });
         setErrors((current) => ({ ...current, ...normalized }));
-        focusFirstError(normalized);
+        routeToFirstError(normalized);
         return;
       }
 
@@ -635,7 +718,7 @@ function QuoteForm() {
         const mapped = mapServerErrors(message);
         if (Object.keys(mapped).length > 0) {
           setErrors(mapped);
-          focusFirstError(mapped);
+          routeToFirstError(mapped);
           return;
         }
       }
@@ -654,7 +737,11 @@ function QuoteForm() {
       event.target.tagName !== "BUTTON"
     ) {
       event.preventDefault();
-      handleSubmit();
+      if (currentStep === STEPS.length - 1) {
+        handleSubmit();
+      } else {
+        handleNext();
+      }
     }
   }
 
@@ -665,6 +752,9 @@ function QuoteForm() {
     setFiles([]);
     setErrors({});
     setSubmitted(false);
+    setCurrentStep(0);
+    setMaxStepReached(0);
+    setFocusRequest(null);
   }
 
   if (submitted) {
@@ -682,305 +772,84 @@ function QuoteForm() {
     );
   }
 
+  const isLastStep = currentStep === STEPS.length - 1;
+
   return (
     <div className="quote-form" onKeyDown={handleKeyDown}>
-      <Card className="quote-form__card">
-        <h3>Datos de contacto</h3>
-        <div className="quote-form__grid">
-          <Input
-            label="Nombre *"
-            name="name"
-            value={form.name}
-            onChange={(event) => updateField("name", event.target.value)}
-            error={errors.name}
-            ref={setFieldRef("name")}
-          />
-          <Input
-            label="Empresa / marca *"
-            name="company"
-            value={form.company}
-            onChange={(event) => updateField("company", event.target.value)}
-            error={errors.company}
-            ref={setFieldRef("company")}
-          />
-          <Input
-            label="Correo electrónico *"
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={(event) => updateField("email", event.target.value)}
-            error={errors.email}
-            ref={setFieldRef("email")}
-          />
-          <Input
-            label="Teléfono *"
-            name="phone"
-            type="tel"
-            value={form.phone}
-            onChange={(event) => updateField("phone", event.target.value)}
-            error={errors.phone}
-            ref={setFieldRef("phone")}
-          />
-          <Input
-            label="Ciudad"
-            name="city"
-            value={form.city}
-            onChange={(event) => updateField("city", event.target.value)}
-            error={errors.city}
-            ref={setFieldRef("city")}
-          />
-          <Input
-            label="País"
-            name="country"
-            value={form.country}
-            onChange={(event) => updateField("country", event.target.value)}
-            error={errors.country}
-            ref={setFieldRef("country")}
-          />
-        </div>
-      </Card>
+      <QuoteFormStepper
+        steps={STEPS}
+        currentStep={currentStep}
+        maxStepReached={maxStepReached}
+        onStepClick={goToStep}
+      />
 
-      <Card className="quote-form__card">
-        <h3>Datos del proyecto</h3>
-        <div className="quote-form__grid">
-          <MultiProductSelector
+      <div className="quote-form__step" key={currentStep}>
+        {currentStep === 0 ? (
+          <ContactStep
+            form={form}
+            errors={errors}
+            updateField={updateField}
+            setFieldRef={setFieldRef}
+          />
+        ) : null}
+
+        {currentStep === 1 ? (
+          <ProductsStep
+            form={form}
+            errors={errors}
+            updateField={updateField}
+            setFieldRef={setFieldRef}
             categories={categories}
             selectedItems={selectedItems}
             productsByCategory={productsByCategory}
             loadingCategories={loadingCategories}
             expandedCategories={expandedCategories}
-            error={errors.items}
-            fieldRef={setFieldRef("items")}
             onToggleCategory={toggleCategory}
             onToggleProduct={toggleProduct}
             onToggleExpanded={toggleExpanded}
-            onToggleAll={toggleAllCategories}
+            onToggleAllCategories={toggleAllCategories}
+            presentations={presentations}
+            onTogglePresentation={togglePresentation}
           />
-
-          <fieldset className="quote-form__fieldset" ref={setFieldRef("formulaSource")}>
-            <legend>Origen de la fórmula *</legend>
-            <label className="quote-form__radio">
-              <input
-                type="radio"
-                name="formulaSource"
-                value="propia"
-                checked={form.formulaSource === "propia"}
-                onChange={(event) => updateField("formulaSource", event.target.value)}
-              />
-              <span>Tengo fórmula propia</span>
-            </label>
-            <label className="quote-form__radio">
-              <input
-                type="radio"
-                name="formulaSource"
-                value="estandar_naisad"
-                checked={form.formulaSource === "estandar_naisad"}
-                onChange={(event) => updateField("formulaSource", event.target.value)}
-              />
-              <span>Usar fórmula estándar de Naisad</span>
-            </label>
-            {errors.formulaSource ? (
-              <span className="ui-field__error">{errors.formulaSource}</span>
-            ) : null}
-          </fieldset>
-
-          <Input
-            label="Cantidad estimada"
-            name="estimatedQty"
-            value={form.estimatedQty}
-            onChange={(event) => updateField("estimatedQty", event.target.value)}
-            error={errors.estimatedQty}
-            ref={setFieldRef("estimatedQty")}
-          />
-          <fieldset
-            className="quote-form__fieldset quote-form__presentations"
-            ref={setFieldRef("presentations")}
-          >
-            <legend>Presentaciones deseadas</legend>
-            <div className="quote-form__presentation-chips">
-              {presentations.map((presentation) => (
-                <label
-                  key={presentation.value}
-                  className="quote-form__presentation-chip"
-                >
-                  <input
-                    type="checkbox"
-                    checked={form.presentations.includes(presentation.value)}
-                    onChange={(event) =>
-                      togglePresentation(
-                        presentation.value,
-                        event.target.checked
-                      )
-                    }
-                  />
-                  <span>{presentation.label}</span>
-                </label>
-              ))}
-            </div>
-            {form.presentations.includes("otra") ? (
-              <Input
-                label="¿Cuál otra presentación? *"
-                name="presentationOther"
-                value={form.presentationOther}
-                maxLength={100}
-                onChange={(event) =>
-                  updateField("presentationOther", event.target.value)
-                }
-              />
-            ) : null}
-            {errors.presentations ? (
-              <span className="ui-field__error">{errors.presentations}</span>
-            ) : null}
-          </fieldset>
-          <Input
-            label="Tipo de envase"
-            name="packagingType"
-            value={form.packagingType}
-            onChange={(event) => updateField("packagingType", event.target.value)}
-            error={errors.packagingType}
-            ref={setFieldRef("packagingType")}
-          />
-
-          <Select
-            label="¿Cuenta con diseño de marca?"
-            name="hasBrandDesign"
-            value={form.hasBrandDesign}
-            onChange={(event) => updateField("hasBrandDesign", event.target.value)}
-            error={errors.hasBrandDesign}
-            ref={setFieldRef("hasBrandDesign")}
-          >
-            <option value="">Selecciona una opción</option>
-            <option value="true">Sí</option>
-            <option value="false">No</option>
-          </Select>
-
-          <Input
-            label="Fecha estimada de lanzamiento"
-            name="launchDate"
-            type="date"
-            min={todayIsoDate()}
-            value={form.launchDate}
-            onChange={(event) => updateField("launchDate", event.target.value)}
-            error={errors.launchDate}
-            ref={setFieldRef("launchDate")}
-          />
-        </div>
-
-        <div className="quote-form__description">
-          <Textarea
-            label="Descripción del proyecto *"
-            name="description"
-            value={form.description}
-            maxLength={2000}
-            onChange={(event) => updateField("description", event.target.value)}
-            error={errors.description}
-            ref={setFieldRef("description")}
-          />
-          <p className="quote-form__counter">{form.description.length}/2000</p>
-        </div>
-
-        <div className="quote-form__files">
-          <span className="ui-field__label">Adjuntos (opcional)</span>
-          <div
-            className={`quote-form__dropzone ${dragActive ? "is-active" : ""}`}
-            onDragEnter={(event) => {
-              event.preventDefault();
-              setDragActive(true);
-            }}
-            onDragOver={(event) => event.preventDefault()}
-            onDragLeave={(event) => {
-              event.preventDefault();
-              setDragActive(false);
-            }}
-            onDrop={(event) => {
-              event.preventDefault();
-              setDragActive(false);
-              addFiles(event.dataTransfer.files);
-            }}
-          >
-            <p>Arrastra archivos aquí o selecciónalos</p>
-            <p className="quote-form__dropzone-hint">
-              Máximo 3 archivos · 5 MB · PDF, JPG, PNG o WEBP
-            </p>
-            <input
-              ref={setFieldRef("attachments")}
-              type="file"
-              multiple
-              accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
-              onChange={(event) => {
-                addFiles(event.target.files);
-                event.target.value = "";
-              }}
-            />
-          </div>
-          {errors.attachments ? (
-            <span className="ui-field__error">{errors.attachments}</span>
-          ) : null}
-          {files.length > 0 ? (
-            <ul className="quote-form__file-list">
-              {files.map((file, index) => (
-                <li key={`${file.name}-${index}`}>
-                  <span>
-                    {file.name} ({Math.ceil(file.size / 1024)} KB)
-                  </span>
-                  <button type="button" onClick={() => removeFile(index)}>
-                    Quitar
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      </Card>
-
-      <div className="quote-form__consents">
-        <label className="quote-form__check" ref={setFieldRef("dataProcessing")}>
-          <input
-            type="checkbox"
-            checked={form.dataProcessing}
-            onChange={(event) => updateField("dataProcessing", event.target.checked)}
-          />
-          <span>
-            Acepto el tratamiento de datos personales según la{" "}
-            <Link to="/politica-de-privacidad" target="_blank">
-              política de privacidad
-            </Link>
-            .
-          </span>
-        </label>
-        {errors.dataProcessing ? (
-          <span className="ui-field__error">{errors.dataProcessing}</span>
         ) : null}
 
-        <label className="quote-form__check" ref={setFieldRef("privacyPolicy")}>
-          <input
-            type="checkbox"
-            checked={form.privacyPolicy}
-            onChange={(event) => updateField("privacyPolicy", event.target.checked)}
+        {currentStep === 2 ? (
+          <ProjectDetailsStep
+            form={form}
+            errors={errors}
+            updateField={updateField}
+            setFieldRef={setFieldRef}
+            todayIsoDate={todayIsoDate}
+            files={files}
+            onAddFiles={addFiles}
+            onRemoveFile={removeFile}
           />
-          <span>
-            He leído y acepto la{" "}
-            <Link to="/politica-de-privacidad" target="_blank">
-              política de privacidad
-            </Link>
-            .
-          </span>
-        </label>
-        {errors.privacyPolicy ? (
-          <span className="ui-field__error">{errors.privacyPolicy}</span>
+        ) : null}
+
+        {currentStep === 3 ? (
+          <ReviewStep
+            form={form}
+            errors={errors}
+            updateField={updateField}
+            setFieldRef={setFieldRef}
+            categories={categories}
+            selectedItems={selectedItems}
+            productsByCategory={productsByCategory}
+            presentations={presentations}
+            files={files}
+            onEditStep={goToStep}
+            onSubmit={handleSubmit}
+            submitting={submitting}
+          />
         ) : null}
       </div>
 
-      <Button
-        type="button"
-        variant="primary"
-        size="lg"
-        className="quote-form__submit"
-        loading={submitting}
-        onClick={handleSubmit}
-      >
-        Enviar solicitud
-      </Button>
+      <StepNavigation
+        showBack={currentStep > 0}
+        onBack={handleBack}
+        showNext={!isLastStep}
+        onNext={handleNext}
+      />
 
       <ConfirmModal
         open={Boolean(pendingRemoval)}

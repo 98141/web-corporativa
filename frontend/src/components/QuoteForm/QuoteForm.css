@@ -3,6 +3,165 @@
   gap: var(--space-md);
 }
 
+/* ---------- Stepper ---------- */
+
+.quote-stepper-wrap {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.quote-stepper {
+  display: flex;
+  align-items: flex-start;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.quote-stepper__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+}
+
+.quote-stepper__connector {
+  flex: 1 1 auto;
+  height: 2px;
+  margin: 0 0.5rem;
+  background: var(--color-border);
+  align-self: center;
+  margin-top: -1.4rem;
+}
+
+.quote-stepper__item.is-completed .quote-stepper__connector {
+  background: var(--color-primary);
+}
+
+.quote-stepper__button {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.25rem;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quote-stepper__button:disabled {
+  cursor: default;
+}
+
+.quote-stepper__circle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  background: var(--color-white);
+  color: var(--color-gray);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  transition: background-color var(--transition-base), border-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.quote-stepper__item.is-active .quote-stepper__circle {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.quote-stepper__item.is-completed .quote-stepper__circle {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.quote-stepper__text {
+  display: grid;
+  line-height: 1.2;
+}
+
+.quote-stepper__name {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-secondary);
+}
+
+.quote-stepper__state {
+  font-size: var(--text-xs);
+  color: var(--color-gray);
+}
+
+.quote-stepper__item.is-active .quote-stepper__name {
+  color: var(--color-primary);
+}
+
+.quote-stepper__button[disabled] .quote-stepper__name,
+.quote-stepper__button[disabled] .quote-stepper__state {
+  opacity: 0.75;
+}
+
+.quote-stepper-mobile {
+  display: none;
+}
+
+.quote-stepper-mobile__label {
+  margin: 0 0 0.5rem;
+  color: var(--color-secondary);
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+.quote-stepper-mobile__track {
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.quote-stepper-mobile__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-primary);
+  transition: width var(--transition-base);
+}
+
+/* ---------- Step transition ---------- */
+
+.quote-form__step {
+  animation: quote-step-in 200ms ease;
+}
+
+@keyframes quote-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Navigation ---------- */
+
+.quote-nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.quote-nav__spacer {
+  display: block;
+}
+
+/* ---------- Cards / fields ---------- */
+
 .quote-form__card {
   padding: var(--space-md);
 }
@@ -34,6 +193,46 @@
   font-weight: 600;
   color: var(--color-secondary);
 }
+
+/* ---------- Fórmula (tarjetas de radio) ---------- */
+
+.quote-form__formula-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.quote-form__formula-card {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  color: var(--color-dark);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--transition-base), background-color var(--transition-base);
+}
+
+.quote-form__formula-card input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--color-primary);
+}
+
+.quote-form__formula-card.is-selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.quote-form__formula-card:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
+/* ---------- Selector de categorías/productos (tarjetas) ---------- */
 
 .quote-selector {
   grid-column: 1 / -1;
@@ -115,42 +314,54 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-white);
+  transition: border-color var(--transition-base), background-color var(--transition-base);
 }
 
 .quote-selector__category.is-selected {
-  border-color: rgba(200, 50, 43, 0.45);
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
 }
 
 .quote-selector__category-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 0.65rem;
   min-height: 3.25rem;
   padding: 0.55rem 0.7rem;
+  cursor: pointer;
 }
 
-.quote-selector__category-row label,
-.quote-selector__product-list label {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
+.quote-selector__category-row:focus-visible,
+.quote-selector__product:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+.quote-selector__checkbox {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.quote-selector__checkbox input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--color-primary);
+}
+
+.quote-selector__name {
   min-width: 0;
   color: var(--color-dark);
   font-size: var(--text-sm);
   font-weight: 600;
 }
 
-.quote-selector__category-row input,
-.quote-selector__product-list input {
-  width: 1.05rem;
-  height: 1.05rem;
-  accent-color: var(--color-primary);
-}
-
 .quote-selector__count {
   color: var(--color-gray);
   font-size: var(--text-xs);
+  white-space: nowrap;
 }
 
 .quote-selector__expand {
@@ -189,11 +400,22 @@
   overscroll-behavior: contain;
 }
 
-.quote-selector__product-list label {
+.quote-selector__product {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   padding: 0.55rem;
   border-radius: var(--radius-sm);
   background: var(--color-white);
+  color: var(--color-dark);
+  font-size: var(--text-sm);
   font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--transition-base);
+}
+
+.quote-selector__product.is-selected {
+  background: var(--color-primary-light);
 }
 
 .quote-selector__product-list p {
@@ -202,6 +424,8 @@
   color: var(--color-gray);
   font-size: var(--text-sm);
 }
+
+/* ---------- Presentaciones ---------- */
 
 .quote-form__presentations {
   grid-column: 1 / -1;
@@ -225,12 +449,15 @@
 
 .quote-form__presentation-chip span {
   display: block;
+  min-height: 2.75rem;
+  box-sizing: border-box;
   padding: 0.55rem 0.8rem;
   border: 1px solid var(--color-border);
   border-radius: 999px;
   background: var(--color-white);
   color: var(--color-secondary);
   font-size: var(--text-sm);
+  line-height: 1.6;
   cursor: pointer;
 }
 
@@ -271,6 +498,8 @@
   font-size: var(--text-xs);
 }
 
+/* ---------- Dropzone ---------- */
+
 .quote-form__files {
   margin-top: var(--space-md);
   display: grid;
@@ -280,9 +509,9 @@
 .quote-form__dropzone {
   position: relative;
   display: grid;
-  gap: 0.35rem;
+  gap: 0.4rem;
   place-items: center;
-  min-height: 8rem;
+  min-height: 10rem;
   padding: var(--space-md);
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
@@ -296,6 +525,17 @@
   background: var(--color-primary-light);
 }
 
+.quote-form__dropzone-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-white);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
 .quote-form__dropzone p {
   margin: 0;
 }
@@ -304,16 +544,13 @@
   font-size: var(--text-xs);
 }
 
-.quote-form__dropzone input[type="file"] {
+.quote-form__dropzone-input {
   position: absolute;
-  inset: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
   opacity: 0;
-  cursor: pointer;
-}
-
-.quote-form__dropzone:focus-within {
-  border-color: var(--color-primary);
-  box-shadow: var(--focus-ring);
+  pointer-events: none;
 }
 
 .quote-form__check:focus-within,
@@ -351,6 +588,67 @@
   font-size: var(--text-xs);
 }
 
+/* ---------- Revisión ---------- */
+
+.quote-review__section {
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.quote-review__section:first-of-type {
+  padding-top: 0;
+}
+
+.quote-review__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.quote-review__section-head h4 {
+  margin: 0;
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-gray);
+}
+
+.quote-review__edit {
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: var(--text-xs);
+}
+
+.quote-review__section-body {
+  margin-top: 0.35rem;
+  color: var(--color-dark);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.quote-review__section-body p {
+  margin: 0.15rem 0;
+}
+
+.quote-review__description {
+  white-space: pre-wrap;
+}
+
+.quote-review__list {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.quote-review .quote-form__consents {
+  margin-top: var(--space-md);
+  padding-top: var(--space-sm);
+}
+
+/* ---------- Consentimientos / envío ---------- */
+
 .quote-form__consents {
   display: grid;
   gap: 0.55rem;
@@ -364,6 +662,7 @@
 
 .quote-form__submit {
   width: 100%;
+  margin-top: var(--space-md);
 }
 
 .quote-form__success {
@@ -400,8 +699,14 @@
   color: var(--color-gray);
 }
 
+/* ---------- Responsive ---------- */
+
 @media (max-width: 760px) {
   .quote-form__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .quote-form__formula-options {
     grid-template-columns: 1fr;
   }
 
@@ -414,16 +719,39 @@
   }
 
   .quote-selector__category-row {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
   .quote-selector__count {
-    grid-column: 1 / -1;
-    padding-left: 1.6rem;
+    grid-column: 2 / -1;
+    padding-left: 0;
   }
 
   .quote-selector__expand {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 1 / span 2;
+  }
+
+  .quote-stepper {
+    display: none;
+  }
+
+  .quote-stepper-mobile {
+    display: block;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quote-form__step {
+    animation: none;
+  }
+
+  .quote-stepper__circle,
+  .quote-stepper__mobile__fill,
+  .quote-selector__category,
+  .quote-selector__product,
+  .quote-form__formula-card {
+    transition: none;
   }
 }

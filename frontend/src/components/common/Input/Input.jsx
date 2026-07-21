@@ -6,6 +6,7 @@ const Input = forwardRef(function Input(
   ref
 ) {
   const inputId = id || props.name;
+  const errorId = error ? `${inputId}-error` : undefined;
 
   return (
     <label className={`ui-field ${className}`.trim()} htmlFor={inputId}>
@@ -15,9 +16,15 @@ const Input = forwardRef(function Input(
         ref={ref}
         type={type}
         className="ui-field__input"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={errorId}
         {...props}
       />
-      {error ? <span className="ui-field__error">{error}</span> : null}
+      {error ? (
+        <span id={errorId} className="ui-field__error">
+          {error}
+        </span>
+      ) : null}
     </label>
   );
 });

@@ -28,6 +28,20 @@ function MultiProductSelector({
     return maps;
   }, [productsByCategory]);
 
+  function handleCardKeyDown(event, category, selected) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onToggleCategory(category, !selected);
+    }
+  }
+
+  function handleProductKeyDown(event, category, product, checked) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onToggleProduct(category, product, !checked);
+    }
+  }
+
   return (
     <fieldset
       className="quote-selector"
@@ -96,17 +110,19 @@ function MultiProductSelector({
                 selected ? "is-selected" : ""
               }`}
             >
-              <div className="quote-selector__category-row">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={selected}
-                    onChange={(event) =>
-                      onToggleCategory(category, event.target.checked)
-                    }
-                  />
-                  <span>{category.name}</span>
-                </label>
+              <div
+                className="quote-selector__category-row"
+                role="checkbox"
+                aria-checked={selected}
+                aria-label={category.name}
+                tabIndex={0}
+                onClick={() => onToggleCategory(category, !selected)}
+                onKeyDown={(event) => handleCardKeyDown(event, category, selected)}
+              >
+                <span className="quote-selector__checkbox" aria-hidden="true">
+                  <input type="checkbox" checked={selected} tabIndex={-1} readOnly />
+                </span>
+                <span className="quote-selector__name">{category.name}</span>
                 <span className="quote-selector__count">
                   {selectedProducts.length} seleccionado
                   {selectedProducts.length === 1 ? "" : "s"}
@@ -118,7 +134,10 @@ function MultiProductSelector({
                   aria-label={`${expanded ? "Cerrar" : "Ver"} productos de ${
                     category.name
                   }`}
-                  onClick={() => onToggleExpanded(category)}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onToggleExpanded(category);
+                  }}
                 >
                   {expanded ? "−" : "+"}
                 </button>
@@ -142,22 +161,35 @@ function MultiProductSelector({
                     {loadingCategories.includes(category._id) ? (
                       <p>Cargando productos…</p>
                     ) : filteredProducts.length ? (
-                      filteredProducts.map((product) => (
-                        <label key={product._id}>
-                          <input
-                            type="checkbox"
-                            checked={selectedProducts.includes(product._id)}
-                            onChange={(event) =>
-                              onToggleProduct(
-                                category,
-                                product,
-                                event.target.checked
-                              )
+                      filteredProducts.map((product) => {
+                        const checked = selectedProducts.includes(product._id);
+                        return (
+                          <div
+                            key={product._id}
+                            className={`quote-selector__product ${
+                              checked ? "is-selected" : ""
+                            }`}
+                            role="checkbox"
+                            aria-checked={checked}
+                            aria-label={product.name}
+                            tabIndex={0}
+                            onClick={() =>
+                              onToggleProduct(category, product, !checked)
                             }
-                          />
-                          <span>{product.name}</span>
-                        </label>
-                      ))
+                            onKeyDown={(event) =>
+                              handleProductKeyDown(event, category, product, checked)
+                            }
+                          >
+                            <span
+                              className="quote-selector__checkbox"
+                              aria-hidden="true"
+                            >
+                              <input type="checkbox" checked={checked} tabIndex={-1} readOnly />
+                            </span>
+                            <span>{product.name}</span>
+                          </div>
+                        );
+                      })
                     ) : (
                       <p>
                         {products.length

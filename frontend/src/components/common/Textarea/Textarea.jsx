@@ -6,6 +6,7 @@ const Textarea = forwardRef(function Textarea(
   ref
 ) {
   const textareaId = id || props.name;
+  const errorId = error ? `${textareaId}-error` : undefined;
 
   return (
     <label className={`ui-field ${className}`.trim()} htmlFor={textareaId}>
@@ -14,9 +15,15 @@ const Textarea = forwardRef(function Textarea(
         id={textareaId}
         ref={ref}
         className="ui-field__textarea"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={errorId}
         {...props}
       />
-      {error ? <span className="ui-field__error">{error}</span> : null}
+      {error ? (
+        <span id={errorId} className="ui-field__error">
+          {error}
+        </span>
+      ) : null}
     </label>
   );
 });
